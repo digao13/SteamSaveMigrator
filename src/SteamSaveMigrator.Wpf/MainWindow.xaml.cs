@@ -25,6 +25,20 @@ public partial class MainWindow : Window
     {
         if (DataContext is MainViewModel vm)
         {
+            // Aplica dimensionamento responsivo por resolução/DPI e escala da interface
+            WindowDisplayService.ApplyToWindow(this, vm.BuildCurrentDisplaySettingsSnapshot(), RootLayoutGrid);
+
+            vm.DisplaySettingsChanged += (forcePreset) =>
+            {
+                Dispatcher.Invoke(() =>
+                {
+                    WindowDisplayService.ApplyToWindow(this, vm.BuildCurrentDisplaySettingsSnapshot(), RootLayoutGrid, forcePreset);
+                });
+            };
+
+            vm.OpenSettingsRequested += () => OpenSettingsDialog(0);
+            vm.RequestAppShutdownForUpdate += ExitApplicationCompletely;
+
             // Inicializa serviço de bandeja do sistema (ícones ocultos)
             _trayService.Initialize(
                 mainWindow: this,
@@ -48,6 +62,9 @@ public partial class MainWindow : Window
             await vm.InitializeAsync();
             _trayService.UpdateWatcherStatus(vm.IsGameWatcherActive);
 
+            // Verifica atualizações no GitHub em segundo plano se habilitado
+            _ = vm.CheckForUpdatesOnStartupIfEnabledAsync();
+
             // Se o aplicativo foi iniciado com o parâmetro --minimized (inicialização com o Windows/Steam)
             if (App.StartMinimized)
             {
@@ -70,6 +87,13 @@ public partial class MainWindow : Window
 
     private void MainWindow_Closing(object? sender, CancelEventArgs e)
     {
+        if (DataContext is MainViewModel vmForGeo)
+        {
+            var snapshot = vmForGeo.BuildCurrentDisplaySettingsSnapshot();
+            WindowDisplayService.CaptureWindowGeometry(this, snapshot);
+            vmForGeo.UpdateCapturedWindowGeometry(snapshot.LastWindowWidth, snapshot.LastWindowHeight, snapshot.LastWindowMaximized);
+        }
+
         if (_isExplicitExit)
         {
             _trayService.Dispose();
@@ -86,6 +110,21 @@ public partial class MainWindow : Window
         {
             _trayService.Dispose();
         }
+    }
+
+    private void OpenUpdateSettings_Click(object sender, RoutedEventArgs e)
+    {
+        OpenSettingsDialog(3);
+    }
+
+    private void OpenSettingsDialog(int initialTabIndex)
+    {
+        var settingsWindow = new SettingsWindow(initialTabIndex)
+        {
+            Owner = this,
+            DataContext = DataContext
+        };
+        settingsWindow.ShowDialog();
     }
 
     public void HideToSystemTray(bool showBalloon = false)

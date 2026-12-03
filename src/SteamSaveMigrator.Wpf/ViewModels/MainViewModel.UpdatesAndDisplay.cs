@@ -1,0 +1,372 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Input;
+using SteamSaveMigrator.Core.Services;
+using SteamSaveMigrator.Wpf.Services;
+
+namespace SteamSaveMigrator.Wpf.ViewModels;
+
+/// <summary>
+/// Extensão modular do MainViewModel para:
+/// - Sistema de atualização automática baseada no GitHub (digao13/SteamSaveMigrator)
+/// - Sistema de renderização/dimensionamento responsivo por resolução e escala de UI
+/// - Integração com a janela modal de Configurações (ícone de engrenagem)
+/// </summary>
+public partial class MainViewModel
+{
+    private readonly GitHubUpdateService _updateService = new();
+
+    // Configurações de Atualização Automática (GitHub)
+    private bool _autoCheckUpdatesOnStartup = true;
+    private bool _silentUpdateInstall = false;
+    private bool _isCheckingUpdates;
+    private bool _isDownloadingUpdate;
+    private bool _hasUpdateAvailable;
+    private double _updateDownloadProgress;
+    private string _updateStatusText = "Clique em 'Verificar Agora' para checar novas versões no GitHub.";
+    private string _latestVersionDisplay = string.Empty;
+    private string _latestReleaseNotes = string.Empty;
+    private GitHubReleaseInfo? _latestReleaseInfo;
+
+    // Configurações de Resolução & Escala de Interface
+    private string _selectedResolutionPreset = "Auto";
+    private int _uiScalePercent = 100;
+    private bool _rememberWindowSize = true;
+    private double? _lastWindowWidth;
+    private double? _lastWindowHeight;
+    private bool _lastWindowMaximized;
+
+    // Eventos para comunicação com MainWindow
+    public event Action<bool>? DisplaySettingsChanged;
+    public event Action? OpenSettingsRequested;
+    public event Action? RequestAppShutdownForUpdate;
+
+    // Comandos
+    public ICommand CheckForUpdatesCommand { get; private set; } = null!;
+    public ICommand DownloadAndInstallUpdateCommand { get; private set; } = null!;
+    public ICommand OpenGitHubReleasePageCommand { get; private set; } = null!;
+    public ICommand OpenSettingsCommand { get; private set; } = null!;
+    public ICommand ApplyDisplaySettingsCommand { get; private set; } = null!;
+    public ICommand ResetDisplaySettingsCommand { get; private set; } = null!;
+
+    public IReadOnlyList<ResolutionPresetOption> ResolutionPresets => WindowDisplayService.Presets;
+    public string CurrentScreenSummary => WindowDisplayService.GetCurrentScreenSummary();
+
+    private void InitializeUpdatesAndDisplay(UserSettings userSettings)
+    {
+        _autoCheckUpdatesOnStartup = userSettings.AutoCheckUpdatesOnStartup;
+        _silentUpdateInstall = userSettings.SilentUpdateInstall;
+        _selectedResolutionPreset = userSettings.ResolutionPreset;
+        _uiScalePercent = userSettings.UiScalePercent;
+        _rememberWindowSize = userSettings.RememberWindowSize;
+        _lastWindowWidth = userSettings.LastWindowWidth;
+        _lastWindowHeight = userSettings.LastWindowHeight;
+        _lastWindowMaximized = userSettings.LastWindowMaximized;
+
+        CheckForUpdatesCommand = new RelayCommand(async () => await CheckForUpdatesAsync(silent: false), () => !IsCheckingUpdates && !IsDownloadingUpdate);
+        DownloadAndInstallUpdateCommand = new RelayCommand(async () => await DownloadAndInstallUpdateAsync(), () => HasUpdateAvailable && !IsDownloadingUpdate && _latestReleaseInfo != null);
+        OpenGitHubReleasePageCommand = new RelayCommand(OpenGitHubReleasePage);
+        OpenSettingsCommand = new RelayCommand(() => OpenSettingsRequested?.Invoke());
+        ApplyDisplaySettingsCommand = new RelayCommand(() =>
+        {
+            SaveCurrentSettings();
+            DisplaySettingsChanged?.Invoke(true);
+            SettingsSavedFeedback = "✓ Resolução e escala aplicadas!";
+        });
+        ResetDisplaySettingsCommand = new RelayCommand(() =>
+        {
+            SelectedResolutionPreset = "Auto";
+            UiScalePercent = 100;
+            RememberWindowSize = true;
+            _lastWindowWidth = null;
+            _lastWindowHeight = null;
+            _lastWindowMaximized = false;
+            SaveCurrentSettings();
+            DisplaySettingsChanged?.Invoke(true);
+            SettingsSavedFeedback = "✓ Exibição restaurada para Automático (100%)";
+        });
+    }
+
+    // =========================================================================
+    // PROPRIEDADES DE ATUALIZAÇÃO (GITHUB)
+    // =========================================================================
+
+    public bool AutoCheckUpdatesOnStartup
+    {
+        get => _autoCheckUpdatesOnStartup;
+        set
+        {
+            if (SetProperty(ref _autoCheckUpdatesOnStartup, value))
+            {
+                SaveCurrentSettings();
+            }
+        }
+    }
+
+    public bool SilentUpdateInstall
+    {
+        get => _silentUpdateInstall;
+        set
+        {
+            if (SetProperty(ref _silentUpdateInstall, value))
+            {
+                SaveCurrentSettings();
+            }
+        }
+    }
+
+    public bool IsCheckingUpdates
+    {
+        get => _isCheckingUpdates;
+        set => SetProperty(ref _isCheckingUpdates, value);
+    }
+
+    public bool IsDownloadingUpdate
+    {
+        get => _isDownloadingUpdate;
+        set => SetProperty(ref _isDownloadingUpdate, value);
+    }
+
+    public bool HasUpdateAvailable
+    {
+        get => _hasUpdateAvailable;
+        set
+        {
+            if (SetProperty(ref _hasUpdateAvailable, value))
+            {
+                OnPropertyChanged(nameof(UpdateBadgeText));
+            }
+        }
+    }
+
+    public double UpdateDownloadProgress
+    {
+        get => _updateDownloadProgress;
+        set => SetProperty(ref _updateDownloadProgress, value);
+    }
+
+    public string UpdateStatusText
+    {
+        get => _updateStatusText;
+        set => SetProperty(ref _updateStatusText, value);
+    }
+
+    public string LatestVersionDisplay
+    {
+        get => _latestVersionDisplay;
+        set
+        {
+            if (SetProperty(ref _latestVersionDisplay, value))
+            {
+                OnPropertyChanged(nameof(UpdateBadgeText));
+            }
+        }
+    }
+
+    public string UpdateBadgeText => HasUpdateAvailable && !string.IsNullOrWhiteSpace(LatestVersionDisplay)
+        ? $"⬆ Nova versão {LatestVersionDisplay}"
+        : string.Empty;
+
+    public string LatestReleaseNotes
+    {
+        get => _latestReleaseNotes;
+        set => SetProperty(ref _latestReleaseNotes, value);
+    }
+
+    // =========================================================================
+    // PROPRIEDADES DE RESOLUÇÃO & ESCALA
+    // =========================================================================
+
+    public string SelectedResolutionPreset
+    {
+        get => _selectedResolutionPreset;
+        set
+        {
+            if (SetProperty(ref _selectedResolutionPreset, value))
+            {
+                SaveCurrentSettings();
+                DisplaySettingsChanged?.Invoke(true);
+            }
+        }
+    }
+
+    public int UiScalePercent
+    {
+        get => _uiScalePercent;
+        set
+        {
+            var clamped = Math.Clamp(value, 85, 125);
+            if (SetProperty(ref _uiScalePercent, clamped))
+            {
+                OnPropertyChanged(nameof(UiScaleDisplay));
+                SaveCurrentSettings();
+                DisplaySettingsChanged?.Invoke(false);
+            }
+        }
+    }
+
+    public string UiScaleDisplay => $"{UiScalePercent}%";
+
+    public bool RememberWindowSize
+    {
+        get => _rememberWindowSize;
+        set
+        {
+            if (SetProperty(ref _rememberWindowSize, value))
+            {
+                SaveCurrentSettings();
+            }
+        }
+    }
+
+    public void UpdateCapturedWindowGeometry(double? width, double? height, bool isMaximized)
+    {
+        _lastWindowWidth = width;
+        _lastWindowHeight = height;
+        _lastWindowMaximized = isMaximized;
+        SaveCurrentSettings();
+    }
+
+    public UserSettings BuildCurrentDisplaySettingsSnapshot()
+    {
+        return new UserSettings
+        {
+            ResolutionPreset = _selectedResolutionPreset,
+            UiScalePercent = _uiScalePercent,
+            RememberWindowSize = _rememberWindowSize,
+            LastWindowWidth = _lastWindowWidth,
+            LastWindowHeight = _lastWindowHeight,
+            LastWindowMaximized = _lastWindowMaximized
+        };
+    }
+
+    // =========================================================================
+    // MÉTODOS DE ATUALIZAÇÃO VIA GITHUB
+    // =========================================================================
+
+    public async Task CheckForUpdatesOnStartupIfEnabledAsync()
+    {
+        if (!AutoCheckUpdatesOnStartup) return;
+        await CheckForUpdatesAsync(silent: true);
+    }
+
+    public async Task CheckForUpdatesAsync(bool silent = false)
+    {
+        if (IsCheckingUpdates || IsDownloadingUpdate) return;
+
+        IsCheckingUpdates = true;
+        if (!silent)
+        {
+            UpdateStatusText = "Consultando GitHub (digao13/SteamSaveMigrator)...";
+        }
+
+        try
+        {
+            var result = await _updateService.CheckForUpdatesAsync(AppVersion);
+
+            if (!result.Success)
+            {
+                if (!silent)
+                {
+                    UpdateStatusText = result.ErrorMessage;
+                }
+                return;
+            }
+
+            _latestReleaseInfo = result.LatestRelease;
+
+            if (result.IsUpdateAvailable && result.LatestRelease != null)
+            {
+                HasUpdateAvailable = true;
+                LatestVersionDisplay = $"v{result.LatestRelease.Version}";
+                LatestReleaseNotes = string.IsNullOrWhiteSpace(result.LatestRelease.ReleaseNotes)
+                    ? "Nova versão disponível no GitHub."
+                    : result.LatestRelease.ReleaseNotes;
+                UpdateStatusText = $"Nova versão disponível: v{result.LatestRelease.Version} (atual: v{AppVersion})";
+
+                if (silent)
+                {
+                    NotificationRequested?.Invoke(
+                        "Atualização Disponível",
+                        $"SteamSave Migrator v{result.LatestRelease.Version} está disponível no GitHub. Abra ⚙️ Configurações → Atualizações para instalar.",
+                        true);
+                }
+            }
+            else
+            {
+                HasUpdateAvailable = false;
+                LatestVersionDisplay = $"v{AppVersion}";
+                LatestReleaseNotes = result.LatestRelease?.ReleaseNotes ?? string.Empty;
+                UpdateStatusText = $"Você já está usando a versão mais recente (v{AppVersion}).";
+            }
+        }
+        finally
+        {
+            IsCheckingUpdates = false;
+            CommandManager.InvalidateRequerySuggested();
+        }
+    }
+
+    public async Task DownloadAndInstallUpdateAsync()
+    {
+        if (_latestReleaseInfo == null || IsDownloadingUpdate) return;
+
+        if (string.IsNullOrWhiteSpace(_latestReleaseInfo.SetupDownloadUrl))
+        {
+            UpdateStatusText = "Instalador não encontrado na release. Abrindo página do GitHub...";
+            OpenGitHubReleasePage();
+            return;
+        }
+
+        IsDownloadingUpdate = true;
+        UpdateDownloadProgress = 0;
+        UpdateStatusText = $"Baixando {_latestReleaseInfo.SetupFileName}...";
+
+        try
+        {
+            var progress = new Progress<double>(pct =>
+            {
+                UpdateDownloadProgress = pct;
+                UpdateStatusText = $"Baixando atualização... {pct:0}%";
+            });
+
+            var installerPath = await _updateService.DownloadUpdateAsync(_latestReleaseInfo, progress);
+            UpdateStatusText = "Download concluído! Iniciando instalador...";
+
+            if (GitHubUpdateService.LaunchInstaller(installerPath, SilentUpdateInstall))
+            {
+                RequestAppShutdownForUpdate?.Invoke();
+            }
+        }
+        catch (Exception ex)
+        {
+            UpdateStatusText = $"Falha ao baixar/instalar atualização: {ex.Message}";
+            System.Windows.MessageBox.Show(
+                $"Não foi possível concluir a atualização automática:\n\n{ex.Message}\n\nVocê pode baixar manualmente na página de Releases do GitHub.",
+                "Atualização Automática",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+        finally
+        {
+            IsDownloadingUpdate = false;
+            CommandManager.InvalidateRequerySuggested();
+        }
+    }
+
+    private void OpenGitHubReleasePage()
+    {
+        var url = !string.IsNullOrWhiteSpace(_latestReleaseInfo?.HtmlUrl)
+            ? _latestReleaseInfo.HtmlUrl
+            : $"https://github.com/{GitHubUpdateService.DefaultOwner}/{GitHubUpdateService.DefaultRepo}/releases";
+
+        try
+        {
+            Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });
+        }
+        catch { }
+    }
+}

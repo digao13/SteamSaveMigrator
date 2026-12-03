@@ -27,6 +27,21 @@ Com o **SteamSaveMigrator**, você faz backup de múltiplos jogos com apenas **1
 
 ---
 
+## ✨ Novidades da Versão v1.6.0
+
+- **🔄 Atualização Automática via GitHub**:
+  - Consulta automaticamente as Releases oficiais de `digao13/SteamSaveMigrator` via API do GitHub.
+  - Exibe um badge clicável no cabeçalho quando há nova versão disponível, com download direto com barra de progresso, visualização de notas da versão (changelog) e execução automática do instalador (com opção de modo silencioso).
+- **🖥️ Renderização Adaptativa por Resolução & Escala de Interface**:
+  - Calcula automaticamente o tamanho ideal da janela com base na área útil real do monitor (`WorkArea` / DPI), centralizando corretamente sem cortar elementos.
+  - Presets prontos (**Automático**, **Compacto 1024×680**, **HD 1200×760**, **Full HD 1380×840** e **QHD 1560×920**) + controle de **Zoom/Escala (85% a 125%)** e memória automática do último tamanho/estado da janela.
+- **⚙️ Central de Configurações (Ícone de Engrenagem)**:
+  - Nova janela dedicada acessível pelo ícone **⚙️** no cabeçalho, organizada em 4 abas (**Exibição & Janela**, **Geral & Sistema**, **Monitor & Nuvem** e **Atualizações**).
+- **🎨 Interface Mais Limpa e Compacta**:
+  - Cabeçalho simplificado e abas **Fazer Backup** e **Nuvem & Monitor** reorganizadas para exibir a lista de saves na nuvem e todos os controles principais diretamente na janela padrão, sem precisar maximizar ou rolar a tela.
+
+---
+
 ## 📸 Fotos do Aplicativo (Capturas de Tela)
 
 ### 1. 🎮 Lista de Jogos Instalados & Seleção em Lote

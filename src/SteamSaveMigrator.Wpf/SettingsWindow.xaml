@@ -1,0 +1,258 @@
+<Window x:Class="SteamSaveMigrator.Wpf.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Configurações • SteamSave Migrator"
+        Width="740" Height="580"
+        MinWidth="660" MinHeight="500"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BrushBgDark}"
+        Icon="Assets/app_icon.ico"
+        ShowInTaskbar="False">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="60" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="58" />
+        </Grid.RowDefinitions>
+
+        <!-- Cabeçalho da Janela de Configurações -->
+        <Border Grid.Row="0" Background="{StaticResource BrushSurface}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,0,0,1" Padding="20,0">
+            <Grid VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="⚙️" FontSize="20" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Configurações do SteamSave Migrator" FontSize="16" FontWeight="Bold" Foreground="#FFFFFF" />
+                        <TextBlock Text="Exibição, sistema, automação em nuvem e atualizações via GitHub" FontSize="11.5" Foreground="{StaticResource BrushTextMuted}" />
+                    </StackPanel>
+                </StackPanel>
+                <TextBlock Text="{Binding SettingsSavedFeedback}" FontSize="12" FontWeight="SemiBold"
+                           Foreground="{StaticResource BrushSuccessVibrant}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <!-- Abas de Configuração -->
+        <TabControl x:Name="SettingsTabs" Grid.Row="1" Background="Transparent" BorderThickness="0" Margin="16,12,16,8">
+            <TabControl.Resources>
+                <Style TargetType="TabItem">
+                    <Setter Property="FontFamily" Value="Segoe UI, sans-serif" />
+                    <Setter Property="FontSize" Value="13" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                    <Setter Property="Foreground" Value="{StaticResource BrushTextSecondary}" />
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="Padding" Value="14,8" />
+                    <Setter Property="Margin" Value="0,0,4,0" />
+                    <Setter Property="Cursor" Value="Hand" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="TabItem">
+                                <Border x:Name="tabBorder" Background="{TemplateBinding Background}"
+                                        CornerRadius="5,5,0,0" BorderBrush="Transparent" BorderThickness="0,0,0,2.5"
+                                        Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="tabBorder" Property="Background" Value="{StaticResource BrushSurfaceLight}" />
+                                        <Setter Property="Foreground" Value="#FFFFFF" />
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="tabBorder" Property="Background" Value="{StaticResource BrushSurfaceCard}" />
+                                        <Setter TargetName="tabBorder" Property="BorderBrush" Value="{StaticResource BrushAccent}" />
+                                        <Setter Property="Foreground" Value="{StaticResource BrushAccent}" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </TabControl.Resources>
+
+            <!-- ABA 1: EXIBIÇÃO & RESOLUÇÃO -->
+            <TabItem Header="🖥️ Exibição &amp; Janela">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,10">
+                    <StackPanel>
+                        <Border Background="{StaticResource BrushSurfaceCard}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="Renderização por Resolução" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource BrushAccent}" Margin="0,0,0,6" />
+                                <TextBlock Text="{Binding CurrentScreenSummary, StringFormat='Monitor detectado: {0}'}" FontSize="12" Foreground="{StaticResource BrushTextMuted}" Margin="0,0,0,12" />
+
+                                <TextBlock Text="Modo / Preset de Resolução da Janela:" FontSize="12.5" Foreground="{StaticResource BrushTextSecondary}" Margin="0,0,0,6" />
+                                <ComboBox ItemsSource="{Binding ResolutionPresets}"
+                                          SelectedValue="{Binding SelectedResolutionPreset, Mode=TwoWay}"
+                                          SelectedValuePath="Key"
+                                          DisplayMemberPath="Label"
+                                          Height="34" Padding="10,6"
+                                          Background="{StaticResource BrushSurfaceLight}"
+                                          Foreground="#FFFFFF"
+                                          BorderBrush="{StaticResource BrushBorder}"
+                                          Margin="0,0,0,14" />
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Escala da Interface (Zoom):" FontSize="12.5" Foreground="{StaticResource BrushTextSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{Binding UiScaleDisplay}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource BrushAccent}" />
+                                </Grid>
+                                <Slider Minimum="85" Maximum="125" TickFrequency="5" IsSnapToTickEnabled="True"
+                                        Value="{Binding UiScalePercent, Mode=TwoWay}" Margin="0,0,0,14" />
+
+                                <CheckBox Content="Lembrar automaticamente o último tamanho e estado maximizado da janela"
+                                          IsChecked="{Binding RememberWindowSize, Mode=TwoWay}"
+                                          Foreground="{StaticResource BrushTextPrimary}" Margin="0,0,0,14" />
+
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="✓ Aplicar Agora" Style="{StaticResource ButtonPrimaryStyle}"
+                                            Command="{Binding ApplyDisplaySettingsCommand}" Padding="14,7" Margin="0,0,10,0" />
+                                    <Button Content="↺ Restaurar Automático (100%)" Style="{StaticResource ButtonSecondaryStyle}"
+                                            Command="{Binding ResetDisplaySettingsCommand}" Padding="14,7" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ABA 2: GERAL & SISTEMA -->
+            <TabItem Header="⚙️ Geral &amp; Sistema">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,10">
+                    <StackPanel>
+                        <Border Background="{StaticResource BrushSurfaceCard}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="Pasta Padrão de Backups Locais" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource BrushAccent}" Margin="0,0,0,8" />
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Text="{Binding BatchBackupOutputDir, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                             Background="{StaticResource BrushSurfaceLight}" Foreground="#FFFFFF"
+                                             BorderBrush="{StaticResource BrushBorder}" Padding="10,7" VerticalContentAlignment="Center" />
+                                    <Button Grid.Column="1" Content="📂 Alterar" Style="{StaticResource ButtonSecondaryStyle}"
+                                            Command="{Binding BrowseBatchBackupOutputDirCommand}" Margin="8,0,0,0" Padding="12,7" />
+                                </Grid>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="📁 Abrir Pasta" Style="{StaticResource ButtonSecondaryStyle}"
+                                            Command="{Binding OpenBackupOutputDirCommand}" Padding="12,6" Margin="0,0,8,0" FontSize="12" />
+                                    <Button Content="↺ Restaurar Pasta Padrão" Style="{StaticResource ButtonSecondaryStyle}"
+                                            Command="{Binding ResetBackupOutputDirCommand}" Padding="12,6" FontSize="12" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{StaticResource BrushSurfaceCard}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="6" Padding="16">
+                            <StackPanel>
+                                <TextBlock Text="Comportamento no Windows" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource BrushAccent}" Margin="0,0,0,10" />
+                                <CheckBox Content="Iniciar o SteamSave Migrator automaticamente com o Windows"
+                                          IsChecked="{Binding StartWithWindows, Mode=TwoWay}"
+                                          Foreground="{StaticResource BrushTextPrimary}" Margin="0,0,0,10" />
+                                <CheckBox Content="Minimizar/fechar para a bandeja do sistema (ícones ocultos)"
+                                          IsChecked="{Binding MinimizeToTrayOnClose, Mode=TwoWay}"
+                                          Foreground="{StaticResource BrushTextPrimary}" Margin="0,0,0,10" />
+                                <CheckBox Content="Abrir o cliente da Steam automaticamente ao iniciar o SteamSave Migrator"
+                                          IsChecked="{Binding OpenSteamOnStartup, Mode=TwoWay}"
+                                          Foreground="{StaticResource BrushTextPrimary}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ABA 3: MONITOR & NUVEM -->
+            <TabItem Header="☁️ Monitor &amp; Nuvem">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,10">
+                    <StackPanel>
+                        <Border Background="{StaticResource BrushSurfaceCard}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="Automação do Monitor de Jogos" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource BrushAccent}" Margin="0,0,0,10" />
+                                <CheckBox Content="Iniciar monitoramento de jogos automaticamente ao abrir o app"
+                                          IsChecked="{Binding AutoStartWatcherOnLaunch, Mode=TwoWay}"
+                                          Foreground="{StaticResource BrushTextPrimary}" Margin="0,0,0,10" />
+                                <CheckBox Content="Fazer backup automático assim que um jogo for fechado"
+                                          IsChecked="{Binding WatcherAutoBackup, Mode=TwoWay}"
+                                          Foreground="{StaticResource BrushTextPrimary}" Margin="0,0,0,10" />
+                                <CheckBox Content="Enviar backup do monitor automaticamente para o Google Drive"
+                                          IsChecked="{Binding WatcherAutoUpload, Mode=TwoWay}"
+                                          Foreground="{StaticResource BrushTextPrimary}" Margin="0,0,0,10" />
+                                <CheckBox Content="Enviar backups manuais / em lote Steam automaticamente para a Nuvem"
+                                          IsChecked="{Binding AutoUploadToCloudOnBackup, Mode=TwoWay}"
+                                          Foreground="{StaticResource BrushTextPrimary}" Margin="0,0,0,10" />
+                                <CheckBox Content="Enviar backups Non-Steam automaticamente para a Nuvem"
+                                          IsChecked="{Binding AutoUploadToCloudNonSteamBackup, Mode=TwoWay}"
+                                          Foreground="{StaticResource BrushTextPrimary}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ABA 4: ATUALIZAÇÕES (GITHUB) -->
+            <TabItem Header="🔄 Atualizações">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,10">
+                    <StackPanel>
+                        <Border Background="{StaticResource BrushSurfaceCard}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,12">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock Text="Atualização Automática via GitHub" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource BrushAccent}" />
+                                        <TextBlock Text="Repositório: github.com/digao13/SteamSaveMigrator" FontSize="11.5" Foreground="{StaticResource BrushTextMuted}" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                    <Border Background="{StaticResource BrushSurfaceLight}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="10" Padding="10,4" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding AppVersionDisplay, StringFormat='Versão atual: {0}'}" FontSize="12" FontWeight="SemiBold" Foreground="#FFFFFF" />
+                                    </Border>
+                                </Grid>
+
+                                <CheckBox Content="Verificar atualizações automaticamente no GitHub ao iniciar"
+                                          IsChecked="{Binding AutoCheckUpdatesOnStartup, Mode=TwoWay}"
+                                          Foreground="{StaticResource BrushTextPrimary}" Margin="0,0,0,8" />
+                                <CheckBox Content="Instalar atualização em modo silencioso (sem abrir o assistente do instalador)"
+                                          IsChecked="{Binding SilentUpdateInstall, Mode=TwoWay}"
+                                          Foreground="{StaticResource BrushTextPrimary}" Margin="0,0,0,14" />
+
+                                <Border Background="{StaticResource BrushSurfaceLight}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding UpdateStatusText}" FontSize="12.5" FontWeight="SemiBold" Foreground="#FFFFFF" TextWrapping="Wrap" />
+                                        <ProgressBar Value="{Binding UpdateDownloadProgress}" Minimum="0" Maximum="100" Height="8" Margin="0,8,0,0"
+                                                     Visibility="{Binding IsDownloadingUpdate, Converter={StaticResource BoolToVisConverter}}"
+                                                     Foreground="{StaticResource BrushAccent}" Background="{StaticResource BrushBgDark}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                    <Button Content="🔍 Verificar Agora" Style="{StaticResource ButtonSecondaryStyle}"
+                                            Command="{Binding CheckForUpdatesCommand}" Padding="14,7" Margin="0,0,10,0" />
+                                    <Button Content="⬇️ Baixar e Instalar Atualização" Style="{StaticResource ButtonPrimaryStyle}"
+                                            Command="{Binding DownloadAndInstallUpdateCommand}"
+                                            Visibility="{Binding HasUpdateAvailable, Converter={StaticResource BoolToVisConverter}}"
+                                            Padding="14,7" Margin="0,0,10,0" />
+                                    <Button Content="🌐 Abrir no GitHub" Style="{StaticResource ButtonSecondaryStyle}"
+                                            Command="{Binding OpenGitHubReleasePageCommand}" Padding="12,7" />
+                                </StackPanel>
+
+                                <TextBlock Text="Notas da Release:" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource BrushTextSecondary}" Margin="0,0,0,4"
+                                           Visibility="{Binding HasUpdateAvailable, Converter={StaticResource BoolToVisConverter}}" />
+                                <TextBox Text="{Binding LatestReleaseNotes, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
+                                         VerticalScrollBarVisibility="Auto" MaxHeight="130"
+                                         Background="{StaticResource BrushBgDark}" Foreground="{StaticResource BrushTextSecondary}"
+                                         BorderBrush="{StaticResource BrushBorder}" Padding="10"
+                                         Visibility="{Binding HasUpdateAvailable, Converter={StaticResource BoolToVisConverter}}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+        <!-- Rodapé da Janela de Configurações -->
+        <Border Grid.Row="2" Background="{StaticResource BrushSurface}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,1,0,0" Padding="20,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Content="💾 Salvar Configurações" Style="{StaticResource ButtonPrimaryStyle}"
+                        Command="{Binding SaveSettingsCommand}" Padding="16,8" Margin="0,0,10,0" />
+                <Button Content="Fechar" Style="{StaticResource ButtonSecondaryStyle}"
+                        Click="CloseButton_Click" Padding="16,8" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

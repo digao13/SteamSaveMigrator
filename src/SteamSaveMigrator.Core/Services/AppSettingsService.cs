@@ -60,6 +60,48 @@ public class UserSettings
     /// Último perfil Windows selecionado como origem de backup.
     /// </summary>
     public string LastSourceWindowsUsername { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Verifica automaticamente atualizações no GitHub ao iniciar o aplicativo.
+    /// </summary>
+    public bool AutoCheckUpdatesOnStartup { get; set; } = true;
+
+    /// <summary>
+    /// Instala atualizações em modo silencioso (/VERYSILENT) sem exibir o assistente do instalador.
+    /// </summary>
+    public bool SilentUpdateInstall { get; set; } = false;
+
+    private static readonly string[] ValidResolutionPresets = { "Auto", "Compact", "HD", "FullHD", "QHD" };
+    private string _resolutionPreset = "Auto";
+
+    /// <summary>
+    /// Preset de resolução da janela: "Auto", "Compact", "HD", "FullHD", "QHD".
+    /// </summary>
+    public string ResolutionPreset
+    {
+        get => _resolutionPreset;
+        set => _resolutionPreset = ValidResolutionPresets.Contains(value) ? value : "Auto";
+    }
+
+    private int _uiScalePercent = 100;
+
+    /// <summary>
+    /// Escala da interface (em porcentagem: 85 a 125). 100 = padrão.
+    /// </summary>
+    public int UiScalePercent
+    {
+        get => _uiScalePercent;
+        set => _uiScalePercent = Math.Clamp(value, 85, 125);
+    }
+
+    /// <summary>
+    /// Lembra o último tamanho/estado da janela ao fechar e restaurar.
+    /// </summary>
+    public bool RememberWindowSize { get; set; } = true;
+
+    public double? LastWindowWidth { get; set; }
+    public double? LastWindowHeight { get; set; }
+    public bool LastWindowMaximized { get; set; } = false;
 }
 
 /// <summary>

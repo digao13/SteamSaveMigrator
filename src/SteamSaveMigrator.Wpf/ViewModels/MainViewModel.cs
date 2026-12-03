@@ -20,12 +20,12 @@ using SaveFileDialog = Microsoft.Win32.SaveFileDialog;
 
 namespace SteamSaveMigrator.Wpf.ViewModels;
 
-public class MainViewModel : ViewModelBase
+public partial class MainViewModel : ViewModelBase
 {
     private readonly SteamSaveMigratorEngine _engine = new();
 
     // Versão da Aplicação
-    public string AppVersion => typeof(MainViewModel).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "1.5.2";
+    public string AppVersion => typeof(MainViewModel).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "1.6.0";
     public string AppVersionDisplay => $"v{AppVersion}";
     public string WindowTitle => $"SteamSave Migrator {AppVersionDisplay} \u2022 Migrador, Conquistas e Conversor de Saves Steam";
     public string FooterStatusDisplay => $"SteamSaveMigrator {AppVersionDisplay} \u2022 Backup em Lote, Conquistas & Restauração Automática";
@@ -261,6 +261,9 @@ public class MainViewModel : ViewModelBase
 
         // Inicializa estado do registro do Windows
         _startWithWindows = WindowsStartupService.IsStartupEnabled();
+
+        // Inicializa módulo de atualizações via GitHub e renderização por resolução
+        InitializeUpdatesAndDisplay(userSettings);
     }
 
     public async Task InitializeAsync()
@@ -1327,7 +1330,15 @@ public class MainViewModel : ViewModelBase
                 LastTargetSteamId3 = SelectedTargetSteamAccount?.SteamId3,
                 LastTargetWindowsUsername = SelectedTargetWindowsProfile?.Username ?? string.Empty,
                 LastSourceSteamId3 = SelectedSourceSteamAccount?.SteamId3,
-                LastSourceWindowsUsername = SelectedSourceWindowsProfile?.Username ?? string.Empty
+                LastSourceWindowsUsername = SelectedSourceWindowsProfile?.Username ?? string.Empty,
+                AutoCheckUpdatesOnStartup = _autoCheckUpdatesOnStartup,
+                SilentUpdateInstall = _silentUpdateInstall,
+                ResolutionPreset = _selectedResolutionPreset,
+                UiScalePercent = _uiScalePercent,
+                RememberWindowSize = _rememberWindowSize,
+                LastWindowWidth = _lastWindowWidth,
+                LastWindowHeight = _lastWindowHeight,
+                LastWindowMaximized = _lastWindowMaximized
             };
             AppSettingsService.SaveSettings(s);
         }
