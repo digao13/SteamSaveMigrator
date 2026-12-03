@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Script automatizado de gestão de versão e release para o SteamSave Migrator.
     Gera a versão segura para o GitHub (Release Oficial) e a versão configurada para a máquina local.
@@ -181,7 +181,7 @@ if (Test-Path $localSecrets) {
 # 7. ATUALIZAR INSTALAÇÃO LOCAL DO USUÁRIO & ÁREA DE TRABALHO
 if ($UpdateLocalInstall) {
     Write-Host "`n[7/7] Atualizando máquina local..." -ForegroundColor Green
-    $localTarget = "C:\Testew\SteamSaveMigrator"
+    $localTarget = "${env:ProgramFiles(x86)}\SteamSaveMigrator"
     if (-not (Test-Path $localTarget)) {
         New-Item -ItemType Directory -Path $localTarget -Force | Out-Null
     }

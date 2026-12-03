@@ -27,6 +27,13 @@ Com o **SteamSaveMigrator**, você faz backup de múltiplos jogos com apenas **1
 
 ---
 
+## ✨ Novidades da Versão v1.6.1
+
+- **📁 Pasta Padrão de Instalação Corrigida**:
+  - O instalador oficial agora instala por padrão em `C:\Program Files (x86)\SteamSaveMigrator` (abandonando o diretório legado `C:\Testew`), solicitando elevação UAC quando necessário.
+- **♻️ Aba Restaurar Saves sem Scroll e sem Sobreposição**:
+  - Cabeçalho e barra de ações reorganizados em `WrapPanel` compacto (sem sobrepor o título), tabela ajustada e painel de destino compactado para que todos os controles e botões inferiores fiquem visíveis na janela padrão.
+
 ## ✨ Novidades da Versão v1.6.0
 
 - **🔄 Atualização Automática via GitHub**:

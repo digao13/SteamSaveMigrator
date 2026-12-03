@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:SteamSaveMigrator.Wpf.ViewModels"
         mc:Ignorable="d"
-        Title="{Binding WindowTitle, FallbackValue='SteamSave Migrator v1.6.0 • Migrador, Conquistas e Conversor de Saves Steam'}"
+        Title="{Binding WindowTitle, FallbackValue='SteamSave Migrator v1.6.1 • Migrador, Conquistas e Conversor de Saves Steam'}"
         Height="760" Width="1200"
         MinHeight="560" MinWidth="800"
         WindowStartupLocation="CenterScreen"
@@ -44,7 +44,7 @@
                             <TextBlock Text="SteamSave" FontSize="20" FontWeight="Bold" Foreground="#FFFFFF" />
                             <TextBlock Text="Migrator" FontSize="20" FontWeight="Light" Foreground="{StaticResource BrushAccent}" Margin="2,0,0,0" />
                             <Border Background="{StaticResource BrushAccent}" CornerRadius="10" Padding="7,2" Margin="9,0,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding AppVersionDisplay, FallbackValue='v1.6.0'}" FontSize="10.5" FontWeight="Bold" Foreground="#0A0F18" />
+                                <TextBlock Text="{Binding AppVersionDisplay, FallbackValue='v1.6.1'}" FontSize="10.5" FontWeight="Bold" Foreground="#0A0F18" />
                             </Border>
                         </StackPanel>
                     </StackPanel>
@@ -885,58 +885,58 @@
                     <StackPanel Margin="0,12,0,0">
 
                         <!-- TABELA DE BACKUPS LOCAIS ARMAZENADOS NO COMPUTADOR -->
-                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16" Padding="16">
+                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,10" Padding="10">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="260" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="175" />
                                 </Grid.RowDefinitions>
 
-                                <!-- Header e Ações dos Backups Locais -->
-                                <Grid Grid.Row="0" Margin="0,0,0,12">
+                                <!-- Header dos Backups Locais -->
+                                <Grid Grid.Row="0" Margin="0,0,0,6">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                        <TextBlock Text="📦 Backups Locais Armazenados no Computador" FontSize="16.5" FontWeight="Bold" Foreground="#FFFFFF" />
-                                        <TextBlock Text="{Binding LocalBackupsDirectoryDescription}" ToolTip="{Binding BatchBackupOutputDir}" FontSize="12.5" Foreground="{StaticResource BrushTextSecondary}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" MaxWidth="580" />
-                                    </StackPanel>
-
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                        <Button Content="⚡ Restaurar Selecionado" Style="{StaticResource ButtonPrimaryStyle}"
-                                                Command="{Binding StartAutoRestoreCommand}" Margin="0,0,8,0" Padding="14,8" FontSize="13"
-                                                ToolTip="Restaura o save e sincroniza as conquistas diretamente para as contas de destino" />
-                                        <Button Content="☁️ Enviar para Nuvem" Style="{StaticResource ButtonSecondaryStyle}"
-                                                Command="{Binding UploadLocalBackupToCloudCommand}" Margin="0,0,8,0" Padding="12,8" FontSize="13"
-                                                ToolTip="Envia o backup selecionado para o Google Drive" />
-                                        <Button Content="📁 Alterar Pasta..." Style="{StaticResource ButtonSecondaryStyle}"
-                                                Command="{Binding BrowseBatchBackupOutputDirCommand}" Margin="0,0,8,0" Padding="12,8" FontSize="13"
-                                                ToolTip="Alterar a pasta de onde o aplicativo lista os backups locais" />
-                                        <Button Content="📂 Abrir Pasta" Style="{StaticResource ButtonSecondaryStyle}"
-                                                Command="{Binding OpenBackupOutputDirCommand}" Margin="0,0,8,0" Padding="12,8" FontSize="13"
-                                                ToolTip="Abrir a pasta de backups no Windows Explorer" />
-                                        <Button Content="🔄 Atualizar" Style="{StaticResource ButtonSecondaryStyle}"
-                                                Command="{Binding RefreshLocalBackupsCommand}" Margin="0,0,8,0" Padding="12,8" FontSize="13"
-                                                ToolTip="Atualizar lista de backups locais da pasta" />
-                                        <Button Content="📁 Outro .zip..." Style="{StaticResource ButtonSecondaryStyle}"
-                                                Command="{Binding BrowseRestoreZipCommand}" Margin="0,0,8,0" Padding="12,8" FontSize="13"
-                                                ToolTip="Selecionar arquivo .zip de outra pasta ou pendrive" />
-                                        <Button Content="📦 Vários..." Style="{StaticResource ButtonSecondaryStyle}"
-                                                Command="{Binding BrowseMultipleRestoreZipsCommand}" Margin="0,0,8,0" Padding="12,8" FontSize="13"
-                                                ToolTip="Selecionar múltiplos arquivos .zip para restaurar em lote" />
-                                        <Button Content="🗑️ Excluir" Style="{StaticResource ButtonSecondaryStyle}"
-                                                Command="{Binding DeleteSelectedLocalBackupCommand}" Padding="12,8" FontSize="13"
-                                                ToolTip="Exclui o backup local selecionado do disco" />
-                                    </StackPanel>
+                                    <TextBlock Grid.Column="0" Text="📦 Backups Locais" FontSize="14.5" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <TextBlock Grid.Column="1" Text="{Binding LocalBackupsDirectoryDescription}" ToolTip="{Binding BatchBackupOutputDir}" FontSize="12" Foreground="{StaticResource BrushTextSecondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                 </Grid>
 
+                                <!-- Barra de Ações (WrapPanel compacto, sem sobrepor o título) -->
+                                <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,6">
+                                    <Button Content="⚡ Restaurar Selecionado" Style="{StaticResource ButtonPrimaryStyle}"
+                                            Command="{Binding StartAutoRestoreCommand}" Margin="0,0,6,4" Padding="10,5" FontSize="12"
+                                            ToolTip="Restaura o save e sincroniza as conquistas diretamente para as contas de destino" />
+                                    <Button Content="☁️ Enviar Nuvem" Style="{StaticResource ButtonSecondaryStyle}"
+                                            Command="{Binding UploadLocalBackupToCloudCommand}" Margin="0,0,6,4" Padding="9,5" FontSize="12"
+                                            ToolTip="Envia o backup selecionado para o Google Drive" />
+                                    <Button Content="📁 Pasta..." Style="{StaticResource ButtonSecondaryStyle}"
+                                            Command="{Binding BrowseBatchBackupOutputDirCommand}" Margin="0,0,6,4" Padding="9,5" FontSize="12"
+                                            ToolTip="Alterar a pasta de onde o aplicativo lista os backups locais" />
+                                    <Button Content="📂 Abrir" Style="{StaticResource ButtonSecondaryStyle}"
+                                            Command="{Binding OpenBackupOutputDirCommand}" Margin="0,0,6,4" Padding="9,5" FontSize="12"
+                                            ToolTip="Abrir a pasta de backups no Windows Explorer" />
+                                    <Button Content="🔄 Atualizar" Style="{StaticResource ButtonSecondaryStyle}"
+                                            Command="{Binding RefreshLocalBackupsCommand}" Margin="0,0,6,4" Padding="9,5" FontSize="12"
+                                            ToolTip="Atualizar lista de backups locais da pasta" />
+                                    <Button Content="📁 Outro .zip..." Style="{StaticResource ButtonSecondaryStyle}"
+                                            Command="{Binding BrowseRestoreZipCommand}" Margin="0,0,6,4" Padding="9,5" FontSize="12"
+                                            ToolTip="Selecionar arquivo .zip de outra pasta ou pendrive" />
+                                    <Button Content="📦 Vários..." Style="{StaticResource ButtonSecondaryStyle}"
+                                            Command="{Binding BrowseMultipleRestoreZipsCommand}" Margin="0,0,6,4" Padding="9,5" FontSize="12"
+                                            ToolTip="Selecionar múltiplos arquivos .zip para restaurar em lote" />
+                                    <Button Content="🗑️ Excluir" Style="{StaticResource ButtonSecondaryStyle}"
+                                            Command="{Binding DeleteSelectedLocalBackupCommand}" Margin="0,0,0,4" Padding="9,5" FontSize="12"
+                                            ToolTip="Exclui o backup local selecionado do disco" />
+                                </WrapPanel>
+
                                 <!-- Barra de Busca em Tempo Real no Histórico Local -->
-                                <Grid Grid.Row="1" Margin="0,0,0,12">
-                                    <TextBox Text="{Binding LocalSearchText, UpdateSourceTrigger=PropertyChanged}" Padding="10,8" FontSize="13.5" />
-                                    <TextBlock Text="🔍 Filtrar histórico por Nome do Jogo, AppID, Usuário Steam ou Usuário Windows..." FontSize="13.5"
-                                               Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" Margin="14,0,32,0" IsHitTestVisible="False">
+                                <Grid Grid.Row="2" Margin="0,0,0,6">
+                                    <TextBox Text="{Binding LocalSearchText, UpdateSourceTrigger=PropertyChanged}" Padding="8,5" FontSize="12.5" />
+                                    <TextBlock Text="🔍 Filtrar histórico por Nome do Jogo, AppID, Usuário Steam ou Usuário Windows..." FontSize="12.5"
+                                               Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" Margin="12,0,32,0" IsHitTestVisible="False">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Visibility" Value="Collapsed" />
@@ -949,8 +949,8 @@
                                         </TextBlock.Style>
                                     </TextBlock>
                                     <Button Content="✕" Command="{Binding ClearLocalSearchCommand}"
-                                            HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0"
-                                            Padding="8,4" FontSize="11" ToolTip="Limpar busca">
+                                            HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0"
+                                            Padding="6,2" FontSize="11" ToolTip="Limpar busca">
                                         <Button.Style>
                                             <Style TargetType="Button" BasedOn="{StaticResource ButtonSecondaryStyle}">
                                                 <Setter Property="Visibility" Value="Visible" />
@@ -965,7 +965,7 @@
                                 </Grid>
 
                                 <!-- Tabela de Backups Locais -->
-                                <Border Grid.Row="2" Background="{StaticResource BrushSurfaceLight}" CornerRadius="6" Padding="0">
+                                <Border Grid.Row="3" Background="{StaticResource BrushSurfaceLight}" CornerRadius="6" Padding="0">
                                     <DataGrid ItemsSource="{Binding FilteredLocalBackups}"
                                               SelectedItem="{Binding SelectedLocalBackup}"
                                               AutoGenerateColumns="False"
@@ -1003,7 +1003,7 @@
                         </Border>
 
                         <!-- PAINEL DE DESTINO DA RESTAURAÇÃO (CROSS-STEAM & CROSS-WINDOWS) -->
-                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16" Padding="18" BorderBrush="{StaticResource BrushBorderAccent}" BorderThickness="1.5">
+                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,8" Padding="10" BorderBrush="{StaticResource BrushBorderAccent}" BorderThickness="1.5">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
