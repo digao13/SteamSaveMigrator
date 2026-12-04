@@ -27,6 +27,15 @@ Com o **SteamSaveMigrator**, você faz backup de múltiplos jogos com apenas **1
 
 ---
 
+## ✨ Novidades da Versão v1.8.0
+
+- **🚀 Banner de Notificação de Atualização no App**:
+  - Exibe automaticamente um banner destacado no topo do aplicativo sempre que houver nova versão disponível no GitHub, com botões **Atualizar Agora**, **Ver Novidades** e **Dispensar**.
+- **📋 Histórico do Monitor Simplificado com Caminhos de Backup e Restauração**:
+  - Mensagens curtas e diretas (`[HH:mm]`) exibindo o **caminho completo** onde cada backup é salvo e registrando também todas as **restaurações concluídas** com o diretório de destino.
+- **✅ Destaque de Seleção Corrigido em Todas as Listas**:
+  - Todas as tabelas (`Jogos Instalados`, `Backups Non-Steam`, `Backups Locais` e `Nuvem`) agora destacam claramente o item selecionado com fundo e borda de acento nos temas Escuro e Claro.
+
 ## ✨ Novidades da Versão v1.7.2
 
 - **🎨 Novo Tema Escuro Carbon Graphite (Sem Azulão!)**:

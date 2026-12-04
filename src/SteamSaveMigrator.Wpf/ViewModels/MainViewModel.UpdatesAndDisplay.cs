@@ -25,6 +25,7 @@ public partial class MainViewModel
     private bool _isCheckingUpdates;
     private bool _isDownloadingUpdate;
     private bool _hasUpdateAvailable;
+    private bool _isUpdateBannerDismissed;
     private double _updateDownloadProgress;
     private string _updateStatusText = "Clique em 'Verificar Agora' para checar novas versões no GitHub.";
     private string _latestVersionDisplay = string.Empty;
@@ -53,6 +54,7 @@ public partial class MainViewModel
     public ICommand ApplyDisplaySettingsCommand { get; private set; } = null!;
     public ICommand ResetDisplaySettingsCommand { get; private set; } = null!;
     public ICommand ToggleThemeCommand { get; private set; } = null!;
+    public ICommand DismissUpdateBannerCommand { get; private set; } = null!;
 
     public IReadOnlyList<ResolutionPresetOption> ResolutionPresets => WindowDisplayService.Presets;
     public string CurrentScreenSummary => WindowDisplayService.GetCurrentScreenSummary();
@@ -73,6 +75,11 @@ public partial class MainViewModel
         ToggleThemeCommand = new RelayCommand(() =>
         {
             AppTheme = IsLightTheme ? "Dark" : "Light";
+        });
+        DismissUpdateBannerCommand = new RelayCommand(() =>
+        {
+            _isUpdateBannerDismissed = true;
+            OnPropertyChanged(nameof(ShowUpdateBanner));
         });
 
         CheckForUpdatesCommand = new RelayCommand(async () => await CheckForUpdatesAsync(silent: false), () => !IsCheckingUpdates && !IsDownloadingUpdate);
@@ -146,8 +153,35 @@ public partial class MainViewModel
         {
             if (SetProperty(ref _hasUpdateAvailable, value))
             {
+                if (value) _isUpdateBannerDismissed = false;
                 OnPropertyChanged(nameof(UpdateBadgeText));
+                OnPropertyChanged(nameof(ShowUpdateBanner));
+                OnPropertyChanged(nameof(UpdateBannerMessage));
             }
+        }
+    }
+
+    public bool ShowUpdateBanner => HasUpdateAvailable && !_isUpdateBannerDismissed;
+
+    public string UpdateBannerMessage => HasUpdateAvailable && !string.IsNullOrWhiteSpace(LatestVersionDisplay)
+        ? $"🚀 Nova atualização disponível ({LatestVersionDisplay})! Clique em 'Atualizar Agora' para instalar."
+        : string.Empty;
+
+    /// <summary>
+    /// Registra uma entrada simplificada e legível no Histórico do Monitor (thread-safe).
+    /// </summary>
+    public void AddActivityLog(string icon, string summary)
+    {
+        if (string.IsNullOrWhiteSpace(icon) || string.IsNullOrWhiteSpace(summary)) return;
+        var line = $"[{DateTime.Now:HH:mm}] {icon} {summary}";
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher != null && !dispatcher.CheckAccess())
+        {
+            dispatcher.Invoke(() => AddWatcherLog(line));
+        }
+        else
+        {
+            AddWatcherLog(line);
         }
     }
 

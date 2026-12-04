@@ -25,7 +25,7 @@ public partial class MainViewModel : ViewModelBase
     private readonly SteamSaveMigratorEngine _engine = new();
 
     // Versão da Aplicação
-    public string AppVersion => typeof(MainViewModel).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "1.7.3";
+    public string AppVersion => typeof(MainViewModel).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "1.8.0";
     public string AppVersionDisplay => $"v{AppVersion}";
     public string WindowTitle => $"SteamSave Migrator {AppVersionDisplay} \u2022 Migrador, Conquistas e Conversor de Saves Steam";
     public string FooterStatusDisplay => $"SteamSaveMigrator {AppVersionDisplay} \u2022 Backup em Lote, Conquistas & Restauração Automática";
@@ -1063,6 +1063,14 @@ public partial class MainViewModel : ViewModelBase
                 RestoreResultSummary = RestoreDryRun
                     ? $"\U0001F50D  Simulação OK: {result.SuccessCount} arquivos mapeados para '{targetUser}'{steamSuccess}{achMsg} sem gravar no disco."
                     : $"\U0001F389 Sucesso! {result.SuccessCount} arquivo(s) restaurados no perfil do usuário '{targetUser}'{steamSuccess}{achMsg}!{steamRunningWarning}";
+
+                if (!RestoreDryRun)
+                {
+                    var restoredGame = RestoreManifest?.GameName ?? Path.GetFileNameWithoutExtension(RestoreZipPath);
+                    var firstDest = result.Items?.FirstOrDefault(i => i.Success && !string.IsNullOrWhiteSpace(i.DestinationPath))?.DestinationPath;
+                    var destDir = !string.IsNullOrWhiteSpace(firstDest) ? Path.GetDirectoryName(firstDest) : targetProfile;
+                    AddActivityLog("♻️", $"Restaurado: {restoredGame} → {destDir}");
+                }
             }
             else
             {
@@ -2393,41 +2401,42 @@ public partial class MainViewModel : ViewModelBase
     {
         System.Windows.Application.Current?.Dispatcher?.Invoke(() =>
         {
-            var time = e.Timestamp.ToString("HH:mm:ss");
+            var time = e.Timestamp.ToString("HH:mm");
             var gameName = e.Game?.Name ?? "Jogo Steam";
             string logLine;
 
             switch (e.Type)
             {
                 case GameWatcherEventType.GameStarted:
-                    logLine = $"[{time}] \U0001F3AE JOGO INICIADO: {gameName} (AppID: {e.Game?.AppId})";
-                    WatcherLastEventText = $"Jogo em execução: {gameName}";
+                    logLine = $"[{time}] 🎮 Aberto: {gameName}";
+                    WatcherLastEventText = $"Em execução: {gameName}";
                     break;
 
                 case GameWatcherEventType.GameExited:
-                    logLine = $"[{time}] \u23F9\uFE0F JOGO FECHADO: {gameName}! Aguardando dados de save...";
-                    WatcherLastEventText = $"Jogo fechado: {gameName}. Preparando backup...";
-                    NotificationRequested?.Invoke("Jogo Steam Fechado", $"\U0001F3AE {gameName} foi fechado. Realizando backup automático...", false);
+                    logLine = $"[{time}] ⏹️ Fechado: {gameName}";
+                    WatcherLastEventText = $"Fechado: {gameName} (aguardando backup)";
+                    NotificationRequested?.Invoke("Jogo Steam Fechado", $"🎮 {gameName} fechado. Iniciando backup automático...", false);
                     break;
 
                 case GameWatcherEventType.BackupStarted:
-                    logLine = $"[{time}] \U0001F4BE BACKUP INICIADO: Compactando saves de {gameName}...";
+                    logLine = $"[{time}] 💾 Compactando: {gameName}...";
                     break;
 
                 case GameWatcherEventType.BackupCompleted:
-                    logLine = $"[{time}] \u2705 BACKUP LOCAL PRONTO: {Path.GetFileName(e.LocalZipPath ?? "")}";
-                    WatcherLastEventText = $"Backup local salvo: {Path.GetFileName(e.LocalZipPath ?? "")}";
+                    var zipPath = string.IsNullOrWhiteSpace(e.LocalZipPath) ? "pasta padrão" : e.LocalZipPath;
+                    logLine = $"[{time}] ✅ Backup salvo: {gameName} → {zipPath}";
+                    WatcherLastEventText = $"Backup salvo: {Path.GetFileName(zipPath)}";
                     _ = LoadLocalBackupsAsync();
                     break;
 
                 case GameWatcherEventType.CloudUploadStarted:
-                    logLine = $"[{time}] \u2601\uFE0F UPLOAD NUVEM: Enviando saves de {gameName} para o Google Drive...";
+                    logLine = $"[{time}] ☁️ Enviando para Nuvem: {gameName}...";
                     break;
 
                 case GameWatcherEventType.CloudUploadCompleted:
-                    logLine = $"[{time}] \U0001F389 SINCRONIZADO NO GOOGLE DRIVE: {gameName} salvo na nuvem!";
-                    WatcherLastEventText = $"Salvo na nuvem: {gameName}";
-                    NotificationRequested?.Invoke("Backup na Nuvem Concluído", $"\U0001F389 Saves de {gameName} sincronizados no Google Drive com sucesso!", true);
+                    logLine = $"[{time}] ☁️ Salvo na Nuvem: {gameName}";
+                    WatcherLastEventText = $"Sincronizado na nuvem: {gameName}";
+                    NotificationRequested?.Invoke("Backup na Nuvem Concluído", $"🎉 {gameName} sincronizado no Google Drive!", true);
                     _ = LoadCloudBackupsAsync();
                     break;
 
