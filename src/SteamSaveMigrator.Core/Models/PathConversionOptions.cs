@@ -68,6 +68,12 @@ public record PathConversionOptions
     public bool OverwriteExisting { get; init; } = true;
 
     /// <summary>
+    /// Se verdadeiro, permite sobrescrever um save local maior por um backup menor/mais antigo
+    /// (rollback explícito confirmado pelo usuário).
+    /// </summary>
+    public bool AllowSmallerOverwrite { get; init; } = false;
+
+    /// <summary>
     /// Se verdadeiro, simula a restauração sem gravar nada no disco (Dry Run).
     /// </summary>
     public bool DryRun { get; init; } = false;

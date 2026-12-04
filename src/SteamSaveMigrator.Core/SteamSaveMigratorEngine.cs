@@ -178,7 +178,8 @@ public class SteamSaveMigratorEngine
         bool overwriteExisting = true,
         bool dryRun = false,
         IProgress<RestoreProgressReport>? progress = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        bool allowSmallerOverwrite = false)
     {
         var effectiveSteamId3 = targetSteamId3 ?? SteamInfo.ActiveAccount?.SteamId3;
         var effectiveSteamPath = targetSteamPath ?? (SteamInfo.IsFound ? SteamInfo.SteamPath : null);
@@ -192,7 +193,8 @@ public class SteamSaveMigratorEngine
             overwriteExisting,
             dryRun,
             progress,
-            cancellationToken);
+            cancellationToken,
+            allowSmallerOverwrite);
     }
 
     public Task<BatchRestoreResult> AutoRestoreBatchAsync(
@@ -257,7 +259,8 @@ public class SteamSaveMigratorEngine
         bool dryRun = false,
         IProgress<double>? downloadProgress = null,
         IProgress<RestoreProgressReport>? restoreProgress = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        bool allowSmallerOverwrite = false)
     {
         var localZip = await GoogleDrive.DownloadBackupAsync(fileId, null, downloadProgress, cancellationToken);
         return await AutoRestoreAsync(
@@ -269,7 +272,8 @@ public class SteamSaveMigratorEngine
             overwriteExisting,
             dryRun,
             restoreProgress,
-            cancellationToken);
+            cancellationToken,
+            allowSmallerOverwrite);
     }
 
     /// <summary>

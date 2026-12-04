@@ -225,7 +225,8 @@ public class RestoreService
                 }
 
                 // 2. Blindagem de integridade local: se o save no disco local já tem progresso superior ao do pacote
-                if (alreadyExists)
+                // (Ignorada apenas quando o usuário confirma explicitamente o rollback via AllowSmallerOverwrite)
+                if (alreadyExists && !(effectiveOptions?.AllowSmallerOverwrite ?? false))
                 {
                     long existingSize = 0;
                     try { existingSize = new FileInfo(destPath).Length; } catch { }
@@ -313,14 +314,14 @@ public class RestoreService
                         {
                             var rel = destPath.Substring(targetFolders.AppDataLocal.Length).TrimStart('\\', '/');
                             var acLocalPath = Path.Combine(steamDir, "userdata", targetIdStr, appIdStr, "ac", "WinAppDataLocal", rel);
-                            TryMirrorFile(destPath, acLocalPath, restoredDestinations);
+                            TryMirrorFile(destPath, acLocalPath, restoredDestinations, effectiveOptions.AllowSmallerOverwrite);
                         }
                         // Caso B: Se o arquivo restaurado está em Documents
                         else if (destPath.StartsWith(targetFolders.Documents, StringComparison.OrdinalIgnoreCase))
                         {
                             var rel = destPath.Substring(targetFolders.Documents.Length).TrimStart('\\', '/');
                             var acDocPath = Path.Combine(steamDir, "userdata", targetIdStr, appIdStr, "ac", "WinMyDocuments", rel);
-                            TryMirrorFile(destPath, acDocPath, restoredDestinations);
+                            TryMirrorFile(destPath, acDocPath, restoredDestinations, effectiveOptions.AllowSmallerOverwrite);
                         }
                         // Caso C: Se o arquivo restaurado veio de userdata com ac\WinAppDataLocal
                         else if (destPath.Contains($"\\userdata\\{targetIdStr}\\{appIdStr}\\ac\\WinAppDataLocal\\", StringComparison.OrdinalIgnoreCase))
@@ -331,7 +332,7 @@ public class RestoreService
                             {
                                 var rel = destPath.Substring(idx + token.Length).TrimStart('\\', '/');
                                 var localAppPath = Path.Combine(targetFolders.AppDataLocal, rel);
-                                TryMirrorFile(destPath, localAppPath, restoredDestinations);
+                                TryMirrorFile(destPath, localAppPath, restoredDestinations, effectiveOptions.AllowSmallerOverwrite);
                             }
                         }
                         // Caso D: Se o arquivo restaurado veio de userdata com ac\WinMyDocuments
@@ -343,7 +344,7 @@ public class RestoreService
                             {
                                 var rel = destPath.Substring(idx + token.Length).TrimStart('\\', '/');
                                 var docPath = Path.Combine(targetFolders.Documents, rel);
-                                TryMirrorFile(destPath, docPath, restoredDestinations);
+                                TryMirrorFile(destPath, docPath, restoredDestinations, effectiveOptions.AllowSmallerOverwrite);
                             }
                         }
                     }
@@ -436,7 +437,8 @@ public class RestoreService
         bool overwriteExisting = true,
         bool dryRun = false,
         IProgress<RestoreProgressReport>? progress = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        bool allowSmallerOverwrite = false)
     {
         var manifest = await ReadManifestAsync(zipPath, cancellationToken);
         if (manifest == null)
@@ -487,6 +489,7 @@ public class RestoreService
             TargetSteamPersonaName = targetPersonaName,
             TargetSteamPath = targetSteamPath,
             OverwriteExisting = overwriteExisting,
+            AllowSmallerOverwrite = allowSmallerOverwrite,
             DryRun = dryRun
         };
 
@@ -591,17 +594,24 @@ public class RestoreService
         return null;
     }
 
-    private static void TryMirrorFile(string sourcePath, string destPath, Dictionary<string, long>? restoredDestinations = null)
+    private static void TryMirrorFile(string sourcePath, string destPath, Dictionary<string, long>? restoredDestinations = null, bool allowSmallerOverwrite = false)
     {
         try
         {
             if (File.Exists(sourcePath))
             {
                 var srcLen = new FileInfo(sourcePath).Length;
-                if (File.Exists(destPath))
+
+                // Blindagem intra-sessão: nunca sobrescreve uma versão maior já restaurada neste mesmo ZIP
+                if (restoredDestinations != null && restoredDestinations.TryGetValue(destPath, out var sessionLen) && sessionLen >= srcLen)
+                {
+                    return;
+                }
+
+                if (!allowSmallerOverwrite && File.Exists(destPath))
                 {
                     var destLen = new FileInfo(destPath).Length;
-                    // Se o destino já possui um save maior ou idêntico, NUNCA rebaixa!
+                    // Se o destino já possui um save maior ou idêntico, não rebaixa sem confirmação explícita
                     if (destLen >= srcLen)
                     {
                         if (restoredDestinations != null)

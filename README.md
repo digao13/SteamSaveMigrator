@@ -27,6 +27,14 @@ Com o **SteamSaveMigrator**, você faz backup de múltiplos jogos com apenas **1
 
 ---
 
+## ✨ Novidades da Versão v1.8.2
+
+- **⏪ Rollback Seguro de Saves Mais Antigos / Menores (Nuvem e Local)**:
+  - Quando o save atual no PC for maior em bytes do que o backup selecionado (por exemplo, ao voltar para um backup mais antigo ou trocar de um save de outro perfil para o seu), o aplicativo agora exibe uma **confirmação explícita** perguntando se você deseja substituir o save atual pelo backup selecionado.
+  - Ao confirmar, o motor (`RestoreService` + `TryMirrorFile`) substitui tanto o arquivo local quanto o espelho do **Steam Auto-Cloud** (`userdata\...\ac\...`), mantendo a proteção contra duplicatas dentro do mesmo pacote.
+- **📊 Transparência na Restauração da Nuvem & Histórico**:
+  - O resumo da nuvem agora exibe claramente quando arquivos são ignorados (`SkippedCount`) e registra toda restauração da nuvem diretamente no **Histórico do Monitor** com o caminho de destino.
+
 ## ✨ Novidades da Versão v1.8.1
 
 - **☁️ Paginação Completa no Google Drive (Sem Limite de 100 Backups)**:

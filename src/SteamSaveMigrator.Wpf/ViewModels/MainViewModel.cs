@@ -25,7 +25,7 @@ public partial class MainViewModel : ViewModelBase
     private readonly SteamSaveMigratorEngine _engine = new();
 
     // Versão da Aplicação
-    public string AppVersion => typeof(MainViewModel).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "1.8.1";
+    public string AppVersion => typeof(MainViewModel).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "1.8.2";
     public string AppVersionDisplay => $"v{AppVersion}";
     public string WindowTitle => $"SteamSave Migrator {AppVersionDisplay} \u2022 Migrador, Conquistas e Conversor de Saves Steam";
     public string FooterStatusDisplay => $"SteamSaveMigrator {AppVersionDisplay} \u2022 Backup em Lote, Conquistas & Restauração Automática";
@@ -1020,6 +1020,37 @@ public partial class MainViewModel : ViewModelBase
                     progress: progress
                 );
             });
+
+            if (!RestoreDryRun && RestoreOverwrite && result.Items != null &&
+                result.Items.Any(i => !i.WasOverwritten && i.ErrorMessage != null && i.ErrorMessage.Contains("Preservado progresso avançado local", StringComparison.OrdinalIgnoreCase)))
+            {
+                var blockedCount = result.Items.Count(i => !i.WasOverwritten && i.ErrorMessage != null && i.ErrorMessage.Contains("Preservado progresso avançado local", StringComparison.OrdinalIgnoreCase));
+                var confirm = System.Windows.Application.Current.Dispatcher.Invoke(() =>
+                    System.Windows.MessageBox.Show(
+                        $"O save atual neste PC é maior do que o backup selecionado ({blockedCount} arquivo(s) foram protegidos contra sobrescrita).\n\n" +
+                        "Isso acontece quando você tenta restaurar um backup mais antigo ou de outro perfil com menos progresso.\n\n" +
+                        "Deseja SUBSTITUIR o save atual pelo backup selecionado mesmo assim?",
+                        "Confirmar Restauração de Save Mais Antigo",
+                        System.Windows.MessageBoxButton.YesNo,
+                        System.Windows.MessageBoxImage.Warning));
+
+                if (confirm == System.Windows.MessageBoxResult.Yes)
+                {
+                    result = await Task.Run(async () =>
+                    {
+                        return await _engine.AutoRestoreAsync(
+                            RestoreZipPath,
+                            targetSteamId3: targetSteamId,
+                            targetUsername: targetUser,
+                            targetUserProfile: targetProfile,
+                            overwriteExisting: RestoreOverwrite,
+                            dryRun: RestoreDryRun,
+                            progress: progress,
+                            allowSmallerOverwrite: true
+                        );
+                    });
+                }
+            }
 
             RestoreReports = new ObservableCollection<RestoredItemReport>(result.Items);
             RestoreProgress = 100;
@@ -2298,6 +2329,34 @@ public partial class MainViewModel : ViewModelBase
                 dryRun: false,
                 downloadProgress: progress);
 
+            if (res.Items != null &&
+                res.Items.Any(i => !i.WasOverwritten && i.ErrorMessage != null && i.ErrorMessage.Contains("Preservado progresso avançado local", StringComparison.OrdinalIgnoreCase)))
+            {
+                var blockedCount = res.Items.Count(i => !i.WasOverwritten && i.ErrorMessage != null && i.ErrorMessage.Contains("Preservado progresso avançado local", StringComparison.OrdinalIgnoreCase));
+                var confirm = System.Windows.Application.Current.Dispatcher.Invoke(() =>
+                    System.Windows.MessageBox.Show(
+                        $"O save atual neste PC é maior do que o backup da nuvem '{SelectedCloudBackup.GameName}' ({blockedCount} arquivo(s) foram protegidos contra sobrescrita).\n\n" +
+                        "Isso acontece quando você tenta restaurar um backup mais antigo ou de outro perfil com menos progresso.\n\n" +
+                        "Deseja SUBSTITUIR o save atual pelo backup selecionado da nuvem mesmo assim?",
+                        "Confirmar Restauração de Save Mais Antigo",
+                        System.Windows.MessageBoxButton.YesNo,
+                        System.Windows.MessageBoxImage.Warning));
+
+                if (confirm == System.Windows.MessageBoxResult.Yes)
+                {
+                    CloudRestoreProgressText = "Substituindo save local pelo backup selecionado da nuvem...";
+                    res = await _engine.RestoreCloudBackupAsync(
+                        SelectedCloudBackup.FileId,
+                        targetSteamId3: targetSteamId3,
+                        targetUsername: targetUser,
+                        targetUserProfile: targetProfile,
+                        overwriteExisting: true,
+                        dryRun: false,
+                        downloadProgress: progress,
+                        allowSmallerOverwrite: true);
+                }
+            }
+
             if (res.IsSuccess)
             {
                 var steamInfoMsg = res.SteamProfileMigrated
@@ -2313,8 +2372,18 @@ public partial class MainViewModel : ViewModelBase
                     ? $" \u2022 \U0001F3C6 {res.AchievementsSynced} conquista(s) vinculadas e sincronizadas à conta Steam!"
                     : (res.Achievements != null && res.Achievements.Count > 0 ? $" \u2022 \U0001F3C6 {res.Achievements.Count(a => a.IsUnlocked)} conquista(s) sincronizadas." : "");
 
-                CloudResultSummary = $"\U0001F389 Sucesso! {res.SuccessCount} arquivo(s) restaurados no perfil Windows '{targetUserMsg}'{steamInfoMsg}{achMsg} com perfeição!{steamRunningWarning}";
-                StatusMessage = "Backup da nuvem restaurado com sucesso!";
+                var skippedMsg = res.SkippedCount > 0
+                    ? $" ({res.SkippedCount} ignorado(s))"
+                    : "";
+
+                CloudResultSummary = $"\U0001F389 Sucesso! {res.SuccessCount} arquivo(s) restaurados{skippedMsg} no perfil Windows '{targetUserMsg}'{steamInfoMsg}{achMsg}!{steamRunningWarning}";
+                StatusMessage = res.SkippedCount > 0 && res.SuccessCount == 0
+                    ? $"Restauração concluída com {res.SkippedCount} arquivo(s) ignorado(s) (save local preservado)."
+                    : "Backup da nuvem restaurado com sucesso!";
+
+                var firstDest = res.Items?.FirstOrDefault(i => i.Success && !string.IsNullOrWhiteSpace(i.DestinationPath))?.DestinationPath;
+                var destFolder = !string.IsNullOrWhiteSpace(firstDest) ? Path.GetDirectoryName(firstDest) : null;
+                AddActivityLog("\u2601\uFE0F", $"Restaurado da nuvem: {res.GameName} ({res.SuccessCount} arq.{skippedMsg}) -> {destFolder ?? targetUserMsg}");
             }
             else
             {
