@@ -27,6 +27,11 @@ Com o **SteamSaveMigrator**, você faz backup de múltiplos jogos com apenas **1
 
 ---
 
+## ✨ Novidades da Versão v1.8.1
+
+- **☁️ Paginação Completa no Google Drive (Sem Limite de 100 Backups)**:
+  - `ListBackupsAsync` agora percorre todas as páginas via `NextPageToken` (`PageSize = 200`), permitindo listar e pesquisar **100% dos backups** armazenados no Google Drive, sem ficar travado nos 100 mais recentes.
+
 ## ✨ Novidades da Versão v1.8.0
 
 - **🚀 Banner de Notificação de Atualização no App**:

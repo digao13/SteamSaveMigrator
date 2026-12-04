@@ -761,18 +761,30 @@ public class GoogleDriveService : IGoogleDriveService
         var service = await GetDriveServiceAsync(forceLogin: false, cancellationToken);
         var folderId = await GetOrCreateBackupFolderAsync(cancellationToken);
 
-        var request = service.Files.List();
-        request.Q = $"'{folderId}' in parents and trashed = false";
-        request.Fields = "files(id, name, size, createdTime, webViewLink, description, properties)";
-        request.OrderBy = "createdTime desc";
-        request.PageSize = 100;
+        var allFiles = new List<Google.Apis.Drive.v3.Data.File>();
+        string? pageToken = null;
 
-        var result = await request.ExecuteAsync(cancellationToken);
+        do
+        {
+            var request = service.Files.List();
+            request.Q = $"'{folderId}' in parents and trashed = false";
+            request.Fields = "nextPageToken, files(id, name, size, createdTime, webViewLink, description, properties)";
+            request.OrderBy = "createdTime desc";
+            request.PageSize = 200;
+            request.PageToken = pageToken;
+
+            var result = await request.ExecuteAsync(cancellationToken);
+            if (result?.Files != null)
+            {
+                allFiles.AddRange(result.Files);
+            }
+            pageToken = result?.NextPageToken;
+        } while (!string.IsNullOrEmpty(pageToken) && !cancellationToken.IsCancellationRequested);
+
         var list = new List<CloudBackupInfo>();
+        if (allFiles.Count == 0) return list;
 
-        if (result.Files == null) return list;
-
-        foreach (var file in result.Files)
+        foreach (var file in allFiles)
         {
             string gameName = "Jogo Desconhecido";
             uint appId = 0;
