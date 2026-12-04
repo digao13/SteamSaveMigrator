@@ -226,7 +226,7 @@ public class RestoreService
 
                 // 2. Blindagem de integridade local: se o save no disco local já tem progresso superior ao do pacote
                 // (Ignorada apenas quando o usuário confirma explicitamente o rollback via AllowSmallerOverwrite)
-                if (alreadyExists && !(effectiveOptions?.AllowSmallerOverwrite ?? false))
+                if (alreadyExists && !effectiveOptions.AllowSmallerOverwrite)
                 {
                     long existingSize = 0;
                     try { existingSize = new FileInfo(destPath).Length; } catch { }
@@ -273,10 +273,38 @@ public class RestoreService
                         Directory.CreateDirectory(parentDir);
                     }
 
-                    using (var entryStream = zipEntry.Open())
-                    using (var fileDestStream = new FileStream(destPath, FileMode.Create, FileAccess.Write, FileShare.None))
+                    var tempPath = destPath + ".ssm_tmp";
+                    try
                     {
-                        await entryStream.CopyToAsync(fileDestStream, cancellationToken);
+                        using (var entryStream = zipEntry.Open())
+                        using (var fileDestStream = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None))
+                        using (var sha = System.Security.Cryptography.SHA256.Create())
+                        {
+                            var buffer = new byte[81920];
+                            int read;
+                            while ((read = await entryStream.ReadAsync(buffer, 0, buffer.Length, cancellationToken)) > 0)
+                            {
+                                await fileDestStream.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
+                                sha.TransformBlock(buffer, 0, read, null, 0);
+                            }
+                            sha.TransformFinalBlock(buffer, 0, 0);
+
+                            if (!string.IsNullOrWhiteSpace(entry.Sha256Checksum))
+                            {
+                                var actualSha256 = BitConverter.ToString(sha.Hash ?? Array.Empty<byte>()).Replace("-", "").ToLowerInvariant();
+                                if (!actualSha256.Equals(entry.Sha256Checksum, StringComparison.OrdinalIgnoreCase))
+                                {
+                                    throw new InvalidDataException($"Falha de integridade SHA-256 em '{Path.GetFileName(destPath)}': arquivo corrompido no backup.");
+                                }
+                            }
+                        }
+
+                        File.Move(tempPath, destPath, overwrite: true);
+                    }
+                    catch
+                    {
+                        try { if (File.Exists(tempPath)) File.Delete(tempPath); } catch { }
+                        throw;
                     }
 
                     // Se for steam_autocloud.vdf, atualiza o accountid para o TargetSteamId3
@@ -636,7 +664,10 @@ public class RestoreService
                 }
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Trace.WriteLine($"[SteamSaveMigrator] Falha ao espelhar '{sourcePath}' -> '{destPath}': {ex.Message}");
+        }
     }
 
     /// <summary>
@@ -770,7 +801,10 @@ public class RestoreService
             await File.WriteAllTextAsync(remoteCacheVdfPath, vdfContent, cancellationToken);
             File.SetLastWriteTimeUtc(remoteCacheVdfPath, DateTime.UtcNow);
         }
-        catch { }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Trace.WriteLine($"[SteamSaveMigrator] Falha ao sincronizar remotecache.vdf '{remoteCacheVdfPath}': {ex.Message}");
+        }
     }
 
     private static string CalculateFileSha1(string filePath)

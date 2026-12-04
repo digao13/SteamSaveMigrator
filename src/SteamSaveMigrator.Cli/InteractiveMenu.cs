@@ -73,7 +73,10 @@ public class InteractiveMenu
                 }
                 else if (choice.StartsWith("👁️"))
                 {
-                    await HandleGameWatcherMenuAsync();
+                    if (OperatingSystem.IsWindows())
+                        await HandleGameWatcherMenuAsync();
+                    else
+                        AnsiConsole.MarkupLine("[yellow]O monitor de jogos automático está disponível apenas no Windows.[/]");
                 }
             }
             catch (Exception ex)

@@ -86,6 +86,11 @@ public static class CliCommands
 
             case "watch":
             case "monitor":
+                if (!OperatingSystem.IsWindows())
+                {
+                    Console.WriteLine("O comando 'watch' está disponível apenas no Windows.");
+                    return 1;
+                }
                 return await HandleWatchCommand(args, engine);
 
             case "help":

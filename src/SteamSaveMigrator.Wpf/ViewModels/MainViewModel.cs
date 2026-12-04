@@ -25,7 +25,7 @@ public partial class MainViewModel : ViewModelBase
     private readonly SteamSaveMigratorEngine _engine = new();
 
     // Versão da Aplicação
-    public string AppVersion => typeof(MainViewModel).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "1.8.3";
+    public string AppVersion => typeof(MainViewModel).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "1.8.4";
     public string AppVersionDisplay => $"v{AppVersion}";
     public string WindowTitle => $"SteamSave Migrator {AppVersionDisplay} \u2022 Migrador, Conquistas e Conversor de Saves Steam";
     public string FooterStatusDisplay => $"SteamSaveMigrator {AppVersionDisplay} \u2022 Backup em Lote, Conquistas & Restauração Automática";
@@ -1052,7 +1052,7 @@ public partial class MainViewModel : ViewModelBase
                 }
             }
 
-            RestoreReports = new ObservableCollection<RestoredItemReport>(result.Items);
+            RestoreReports = new ObservableCollection<RestoredItemReport>(result.Items ?? new List<RestoredItemReport>());
             RestoreProgress = 100;
 
             if (result.IsSuccess)
@@ -2306,6 +2306,7 @@ public partial class MainViewModel : ViewModelBase
         CloudRestoreProgressText = "Iniciando download da nuvem...";
         CloudResultSummary = string.Empty;
 
+        string? tempZip = null;
         try
         {
             var progress = new Progress<double>(p =>
@@ -2320,14 +2321,21 @@ public partial class MainViewModel : ViewModelBase
             var targetUser = SelectedTargetWindowsProfile?.Username;
             var targetProfile = SelectedTargetWindowsProfile?.ProfilePath;
 
-            var res = await _engine.RestoreCloudBackupAsync(
-                SelectedCloudBackup.FileId,
+            tempZip = await _engine.GoogleDrive.DownloadBackupAsync(SelectedCloudBackup.FileId, null, progress);
+            if (string.IsNullOrWhiteSpace(tempZip) || !File.Exists(tempZip))
+            {
+                CloudResultSummary = "\u274C Falha ao baixar o arquivo de backup do Google Drive.";
+                StatusMessage = "Erro ao baixar backup da nuvem.";
+                return;
+            }
+
+            var res = await _engine.AutoRestoreAsync(
+                tempZip,
                 targetSteamId3: targetSteamId3,
                 targetUsername: targetUser,
                 targetUserProfile: targetProfile,
                 overwriteExisting: true,
-                dryRun: false,
-                downloadProgress: progress);
+                dryRun: false);
 
             if (res.Items != null &&
                 res.Items.Any(i => !i.WasOverwritten && i.ErrorMessage != null && i.ErrorMessage.Contains("Preservado progresso avançado local", StringComparison.OrdinalIgnoreCase)))
@@ -2345,14 +2353,13 @@ public partial class MainViewModel : ViewModelBase
                 if (confirm == System.Windows.MessageBoxResult.Yes)
                 {
                     CloudRestoreProgressText = "Substituindo save local pelo backup selecionado da nuvem...";
-                    res = await _engine.RestoreCloudBackupAsync(
-                        SelectedCloudBackup.FileId,
+                    res = await _engine.AutoRestoreAsync(
+                        tempZip,
                         targetSteamId3: targetSteamId3,
                         targetUsername: targetUser,
                         targetUserProfile: targetProfile,
                         overwriteExisting: true,
                         dryRun: false,
-                        downloadProgress: progress,
                         allowSmallerOverwrite: true);
                 }
             }
@@ -2398,6 +2405,11 @@ public partial class MainViewModel : ViewModelBase
         }
         finally
         {
+            if (!string.IsNullOrWhiteSpace(tempZip) && File.Exists(tempZip))
+            {
+                try { File.Delete(tempZip); }
+                catch (Exception ex) { System.Diagnostics.Trace.WriteLine($"[SteamSaveMigrator] Falha ao remover ZIP temporário '{tempZip}': {ex.Message}"); }
+            }
             IsCloudRestoring = false;
         }
     }

@@ -27,6 +27,16 @@ Com o **SteamSaveMigrator**, você faz backup de múltiplos jogos com apenas **1
 
 ---
 
+## ✨ Novidades da Versão v1.8.4
+
+- **🛡️ Validação de Integridade SHA-256 & Escrita Atômica na Restauração**:
+  - `RestoreService` agora extrai cada arquivo para um temporário (`.ssm_tmp`), valida o hash **SHA-256** contra o `manifest.json` e só substitui o save original se a integridade estiver 100% íntegra — evitando corrupção silenciosa.
+  - Erros de I/O em `TryMirrorFile` e `SyncRemoteCacheVdfAsync` agora são registrados via `Trace.WriteLine` em vez de silenciados.
+- **⚡ Rollback da Nuvem sem Download Duplicado + Limpeza Automática**:
+  - Ao confirmar a restauração de um save mais antigo/menor da nuvem, o app reutiliza o `.zip` já baixado (sem baixar 2x do Google Drive) e remove o arquivo temporário automaticamente ao concluir.
+- **✅ Código 100% Limpo (0 Warnings)**:
+  - Corrigidos todos os 6 avisos de compilação (`CS8604`, `CS8602` e `CA1416` na CLI) e atualizadas as referências de caminho no `build-release.ps1`.
+
 ## ✨ Novidades da Versão v1.8.3
 
 - **🧹 Filtro Inteligente de Limpeza nos Backups (Saves Mais Leves e Consistentes)**:

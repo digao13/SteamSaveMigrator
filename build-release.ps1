@@ -7,7 +7,7 @@
     Número da versão a ser lançada (ex: "1.5.1"). Se omitido, usa a versão atual.
 
 .PARAMETER UpdateLocalInstall
-    Se verdadeiro, atualiza automaticamente a pasta de instalação local (C:\Testew\SteamSaveMigrator)
+    Se verdadeiro, atualiza automaticamente a pasta de instalação local (C:\Program Files (x86)\SteamSaveMigrator)
     e coloca o instalador e atalho na Área de Trabalho real do usuário.
 
 .PARAMETER CreateGitHubRelease
@@ -190,7 +190,7 @@ if ($UpdateLocalInstall) {
     Get-Process -Name "SteamSaveMigrator.Wpf" -ErrorAction SilentlyContinue | Stop-Process -Force
 
     Copy-Item -Path "$publishDir\*" -Destination $localTarget -Recurse -Force
-    Write-Host " -> Pasta local C:\Testew\SteamSaveMigrator atualizada!" -ForegroundColor Cyan
+    Write-Host " -> Pasta local C:\Program Files (x86)\SteamSaveMigrator atualizada!" -ForegroundColor Cyan
 
     # Registra no Windows via Inno Setup silencioso
     if (Test-Path $setupExe) {
@@ -241,6 +241,6 @@ if ($UpdateLocalInstall) {
 Write-Host "`n==========================================================" -ForegroundColor Green
 Write-Host "   Sucesso! Release v$Version finalizado com êxito!       " -ForegroundColor Green
 Write-Host "   • GitHub: Release e instalador oficial disponíveis     " -ForegroundColor Green
-Write-Host "   • Local: Instalado em C:\Testew\SteamSaveMigrator     " -ForegroundColor Green
+Write-Host "   • Local: Instalado em C:\Program Files (x86)\SteamSaveMigrator     " -ForegroundColor Green
 Write-Host "   • Desktop: Instalador e Atalho prontos                 " -ForegroundColor Green
 Write-Host "==========================================================" -ForegroundColor Green

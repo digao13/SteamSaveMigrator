@@ -2,7 +2,7 @@
 ; Gerado para instalação completa, autônoma e com todas as dependências incluídas
 
 #ifndef MyAppVersion
-#define MyAppVersion "1.8.3"
+#define MyAppVersion "1.8.4"
 #endif
 
 #ifndef PublishDir
