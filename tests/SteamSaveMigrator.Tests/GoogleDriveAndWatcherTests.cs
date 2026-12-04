@@ -517,4 +517,111 @@ public class GoogleDriveAndWatcherTests : IDisposable
         Assert.Equal(newDir, watcher.Config.LocalBackupOutputDir);
         Assert.True(Directory.Exists(newDir));
     }
+
+    [Fact]
+    public void GameWatcher_ComputeSaveSnapshotHash_Ignores_SteamMetadata_And_Detects_SaveChanges()
+    {
+        var saveDir = Path.Combine(_testRoot, "HashGameSaves");
+        Directory.CreateDirectory(saveDir);
+        var savFile = Path.Combine(saveDir, "PBZSaveGame.sav");
+        var vdfFile = Path.Combine(saveDir, "remotecache.vdf");
+
+        File.WriteAllText(savFile, "SAVE_STATE_V1");
+        File.WriteAllText(vdfFile, "REMOTE_CACHE_V1");
+
+        SteamGame BuildGame() => new()
+        {
+            AppId = 4115450,
+            Name = "Phantom Blade Zero",
+            DetectedSaveLocations = new()
+            {
+                new GameSaveLocation
+                {
+                    LocationType = SaveLocationType.Custom,
+                    SourcePath = saveDir,
+                    Exists = true,
+                    Files = new()
+                    {
+                        new SaveFileInfo { FullPath = savFile, RelativePath = "PBZSaveGame.sav", SizeBytes = new FileInfo(savFile).Length },
+                        new SaveFileInfo { FullPath = vdfFile, RelativePath = "remotecache.vdf", SizeBytes = new FileInfo(vdfFile).Length }
+                    }
+                }
+            }
+        };
+
+        var hash1 = SteamGameWatcherService.ComputeSaveSnapshotHash(BuildGame());
+        File.WriteAllText(vdfFile, "REMOTE_CACHE_V2_CHANGED");
+        var hash2 = SteamGameWatcherService.ComputeSaveSnapshotHash(BuildGame());
+        File.WriteAllText(savFile, "SAVE_STATE_V2_CHANGED");
+        var hash3 = SteamGameWatcherService.ComputeSaveSnapshotHash(BuildGame());
+
+        Assert.False(string.IsNullOrEmpty(hash1));
+        Assert.Equal(hash1, hash2);
+        Assert.NotEqual(hash1, hash3);
+    }
+
+    [Fact]
+    public async Task GameWatcher_Should_Skip_Duplicate_And_PostRestore_Backups()
+    {
+        var saveDir = Path.Combine(_testRoot, "WatcherDedupSaves");
+        var outDir = Path.Combine(_testRoot, "WatcherDedupOut");
+        Directory.CreateDirectory(saveDir);
+        Directory.CreateDirectory(outDir);
+
+        var savFile = Path.Combine(saveDir, "save.sav");
+        await File.WriteAllTextAsync(savFile, "PROGRESSO_INICIAL");
+        var savInfo = new FileInfo(savFile);
+        Assert.True(savInfo.Exists);
+
+        var game = new SteamGame
+        {
+            AppId = 998877,
+            Name = "Test Game Dedup",
+            DetectedSaveLocations = new()
+            {
+                new GameSaveLocation
+                {
+                    LocationType = SaveLocationType.Custom,
+                    SourcePath = saveDir,
+                    Exists = true,
+                    FileCount = 1,
+                    TotalSizeBytes = savInfo.Length,
+                    Files = new()
+                    {
+                        new SaveFileInfo { FullPath = savFile, RelativePath = "save.sav", SizeBytes = savInfo.Length, LastWriteTimeUtc = savInfo.LastWriteTimeUtc }
+                    }
+                }
+            }
+        };
+
+        var engine = new SteamSaveMigratorEngine();
+        var mockDrive = new MockGoogleDriveService();
+        var config = new GameWatcherConfig
+        {
+            LocalBackupOutputDir = outDir,
+            AutoBackupOnGameExit = true,
+            AutoUploadToGoogleDrive = false,
+            PostExitDelaySeconds = 0
+        };
+
+        var events = new List<GameWatcherEvent>();
+        using var watcher = new SteamGameWatcherService(engine, mockDrive, config);
+        watcher.OnWatcherEvent += ev => events.Add(ev);
+
+        // 1. Primeiro fechamento gera 1 backup
+        await watcher.HandleGameExitedBackupAsync(game);
+        Assert.Single(Directory.GetFiles(outDir, "*.zip"));
+
+        // 2. Segundo fechamento sem mudança de save NÃO gera novo backup
+        await watcher.HandleGameExitedBackupAsync(game);
+        Assert.Single(Directory.GetFiles(outDir, "*.zip"));
+        Assert.Contains(events, e => e.Message.Contains("nenhuma alteração", StringComparison.OrdinalIgnoreCase));
+
+        // 3. Mesmo alterando o save, se estiver marcado como recém-restaurado sem sessão longa, ignora o backup
+        await File.WriteAllTextAsync(savFile, "PROGRESSO_RECARREGADO_SEM_JOGAR");
+        watcher.MarkGameRecentlyRestored(game.AppId);
+        await watcher.HandleGameExitedBackupAsync(game);
+        Assert.Single(Directory.GetFiles(outDir, "*.zip"));
+        Assert.Contains(events, e => e.Message.Contains("pós-restauração", StringComparison.OrdinalIgnoreCase));
+    }
 }

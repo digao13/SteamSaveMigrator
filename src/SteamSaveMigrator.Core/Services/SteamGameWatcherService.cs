@@ -1,9 +1,12 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.Versioning;
+using System.Security.Cryptography;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Win32;
@@ -23,9 +26,92 @@ public class SteamGameWatcherService : IDisposable
     private readonly GameWatcherConfig _config;
 
     private readonly HashSet<uint> _currentlyRunningAppIds = new();
+    private readonly ConcurrentDictionary<uint, string> _lastSaveSnapshotHashes = new();
+    private readonly ConcurrentDictionary<uint, DateTime> _gameStartTimesUtc = new();
+    private readonly ConcurrentDictionary<uint, DateTime> _recentlyRestoredAtUtc = new();
     private CancellationTokenSource? _watcherCts;
     private Task? _watcherTask;
     private bool _isDisposed;
+
+    /// <summary>
+    /// Duração mínima (em segundos) de uma sessão pós-restauração antes de voltar a gerar backups automáticos.
+    /// </summary>
+    public int PostRestoreMinSessionSeconds { get; set; } = 90;
+
+    /// <summary>
+    /// Marca um jogo como recém-restaurado para evitar geração imediata de backups redundantes ao testar o save.
+    /// </summary>
+    public void MarkGameRecentlyRestored(uint appId, string? snapshotHash = null)
+    {
+        if (appId == 0) return;
+
+        var now = DateTime.UtcNow;
+        foreach (var kvp in _recentlyRestoredAtUtc)
+        {
+            if (now - kvp.Value > TimeSpan.FromHours(2))
+            {
+                _recentlyRestoredAtUtc.TryRemove(kvp.Key, out _);
+            }
+        }
+
+        _recentlyRestoredAtUtc[appId] = now;
+        if (!string.IsNullOrWhiteSpace(snapshotHash))
+        {
+            _lastSaveSnapshotHashes[appId] = snapshotHash;
+        }
+    }
+
+    /// <summary>
+    /// Calcula um hash SHA-256 determinístico do conjunto de arquivos de save do jogo (ignorando metadados da Steam).
+    /// </summary>
+    public static string ComputeSaveSnapshotHash(SteamGame? scannedGame)
+    {
+        if (scannedGame?.DetectedSaveLocations == null) return string.Empty;
+
+        try
+        {
+            var files = scannedGame.DetectedSaveLocations
+                .Where(loc => loc.Exists && loc.Files != null)
+                .SelectMany(loc => loc.Files)
+                .Where(f => !string.IsNullOrWhiteSpace(f.FullPath) && File.Exists(f.FullPath))
+                .Where(f =>
+                {
+                    var name = Path.GetFileName(f.FullPath);
+                    return !name.Equals("remotecache.vdf", StringComparison.OrdinalIgnoreCase)
+                        && !name.Equals("steam_autocloud.vdf", StringComparison.OrdinalIgnoreCase);
+                })
+                .GroupBy(f => Path.GetFullPath(f.FullPath), StringComparer.OrdinalIgnoreCase)
+                .Select(g => g.First())
+                .OrderBy(f => Path.GetFullPath(f.FullPath), StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            if (files.Count == 0) return string.Empty;
+
+            using var masterSha = SHA256.Create();
+            foreach (var file in files)
+            {
+                var normalized = Path.GetFullPath(file.FullPath);
+                var fileNameBytes = Encoding.UTF8.GetBytes(Path.GetFileName(normalized).ToLowerInvariant());
+                masterSha.TransformBlock(fileNameBytes, 0, fileNameBytes.Length, null, 0);
+
+                var fi = new FileInfo(normalized);
+                var lenBytes = BitConverter.GetBytes(fi.Length);
+                masterSha.TransformBlock(lenBytes, 0, lenBytes.Length, null, 0);
+
+                using var fileSha = SHA256.Create();
+                using var fs = new FileStream(normalized, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                var hash = fileSha.ComputeHash(fs);
+                masterSha.TransformBlock(hash, 0, hash.Length, null, 0);
+            }
+
+            masterSha.TransformFinalBlock(Array.Empty<byte>(), 0, 0);
+            return Convert.ToHexString(masterSha.Hash ?? Array.Empty<byte>()).ToLowerInvariant();
+        }
+        catch
+        {
+            return string.Empty;
+        }
+    }
 
     public event Action<GameWatcherEvent>? OnWatcherEvent;
 
@@ -119,6 +205,7 @@ public class SteamGameWatcherService : IDisposable
                     if (!_currentlyRunningAppIds.Contains(appId))
                     {
                         _currentlyRunningAppIds.Add(appId);
+                        _gameStartTimesUtc[appId] = DateTime.UtcNow;
                         var game = installedGames.FirstOrDefault(g => g.AppId == appId);
                         if (game != null)
                         {
@@ -202,6 +289,56 @@ public class SteamGameWatcherService : IDisposable
                 return;
             }
 
+            var currentHash = ComputeSaveSnapshotHash(scannedGame);
+            double? sessionSeconds = null;
+            if (_gameStartTimesUtc.TryRemove(game.AppId, out var startedAt))
+            {
+                sessionSeconds = (DateTime.UtcNow - startedAt).TotalSeconds;
+            }
+
+            if (_recentlyRestoredAtUtc.TryGetValue(game.AppId, out var restoredAt))
+            {
+                if (DateTime.UtcNow - restoredAt > TimeSpan.FromHours(2))
+                {
+                    _recentlyRestoredAtUtc.TryRemove(game.AppId, out _);
+                }
+                else
+                {
+                    bool isShortSession = !sessionSeconds.HasValue || sessionSeconds.Value < PostRestoreMinSessionSeconds;
+                    bool isSameSnapshot = !string.IsNullOrEmpty(currentHash)
+                        && _lastSaveSnapshotHashes.TryGetValue(game.AppId, out var restoredHash)
+                        && string.Equals(restoredHash, currentHash, StringComparison.Ordinal);
+
+                    if (isShortSession || isSameSnapshot)
+                    {
+                        Notify(new GameWatcherEvent
+                        {
+                            Type = GameWatcherEventType.BackupCompleted,
+                            Game = game,
+                            Message = $"⏭️ Backup automático ignorado para {game.Name}: teste pós-restauração sem novo progresso real.",
+                            Success = true
+                        });
+                        return;
+                    }
+
+                    _recentlyRestoredAtUtc.TryRemove(game.AppId, out _);
+                }
+            }
+
+            if (!string.IsNullOrEmpty(currentHash)
+                && _lastSaveSnapshotHashes.TryGetValue(game.AppId, out var lastHash)
+                && string.Equals(lastHash, currentHash, StringComparison.Ordinal))
+            {
+                Notify(new GameWatcherEvent
+                {
+                    Type = GameWatcherEventType.BackupCompleted,
+                    Game = game,
+                    Message = $"⏭️ Backup automático ignorado para {game.Name}: nenhuma alteração nos arquivos de save desde o último backup.",
+                    Success = true
+                });
+                return;
+            }
+
             if (!Directory.Exists(_config.LocalBackupOutputDir))
             {
                 Directory.CreateDirectory(_config.LocalBackupOutputDir);
@@ -216,6 +353,11 @@ public class SteamGameWatcherService : IDisposable
                 scannedGame,
                 localZipPath,
                 cancellationToken: cancellationToken);
+
+            if (!string.IsNullOrEmpty(currentHash))
+            {
+                _lastSaveSnapshotHashes[game.AppId] = currentHash;
+            }
 
             Notify(new GameWatcherEvent
             {

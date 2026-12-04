@@ -25,7 +25,7 @@ public partial class MainViewModel : ViewModelBase
     private readonly SteamSaveMigratorEngine _engine = new();
 
     // Versão da Aplicação
-    public string AppVersion => typeof(MainViewModel).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "1.8.5";
+    public string AppVersion => typeof(MainViewModel).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "1.8.6";
     public string AppVersionDisplay => $"v{AppVersion}";
     public string WindowTitle => $"SteamSave Migrator {AppVersionDisplay} \u2022 Migrador, Conquistas e Conversor de Saves Steam";
     public string FooterStatusDisplay => $"SteamSaveMigrator {AppVersionDisplay} \u2022 Backup em Lote, Conquistas & Restauração Automática";
@@ -965,6 +965,119 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>
     /// Restauração 100% Automática com 1 Clique (Zero Complicação e Migração Direta de Perfil Steam, Windows e Conquistas)
     /// </summary>
+    private async Task<(bool Proceed, bool RestartSteam)> EnsureSteamClosedForRestoreAsync(bool isDryRun)
+    {
+        if (isDryRun) return (true, false);
+
+        var initialSteam = Process.GetProcessesByName("steam");
+        bool isRunning = initialSteam.Length > 0;
+        foreach (var p in initialSteam) p.Dispose();
+        if (!isRunning) return (true, false);
+
+        var choice = System.Windows.Application.Current.Dispatcher.Invoke(() =>
+            System.Windows.MessageBox.Show(
+                "A Steam está aberta no momento.\n\n" +
+                "Se você restaurar o save com a Steam aberta, a Steam Cloud pode sobrescrever o save restaurado ao abrir o jogo.\n\n" +
+                "Deseja FECHAR a Steam agora, restaurar o save e REABRIR a Steam automaticamente ao concluir?\n\n" +
+                "• Sim: Fecha a Steam, restaura e reabre automaticamente\n" +
+                "• Não: Continua a restauração com a Steam aberta\n" +
+                "• Cancelar: Cancela a restauração",
+                "Steam em Execução",
+                System.Windows.MessageBoxButton.YesNoCancel,
+                System.Windows.MessageBoxImage.Question));
+
+        if (choice == System.Windows.MessageBoxResult.Cancel)
+            return (false, false);
+
+        if (choice != System.Windows.MessageBoxResult.Yes)
+            return (true, false);
+
+        await Task.Run(async () =>
+        {
+            try
+            {
+                var steamDir = _engine.SteamInfo.IsFound && !string.IsNullOrWhiteSpace(_engine.SteamInfo.SteamPath)
+                    ? _engine.SteamInfo.SteamPath
+                    : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Steam");
+                var steamExe = Path.Combine(steamDir, "steam.exe");
+                if (File.Exists(steamExe))
+                {
+                    using var shutdownProc = Process.Start(new ProcessStartInfo(steamExe, "-shutdown")
+                    {
+                        UseShellExecute = false,
+                        CreateNoWindow = true
+                    });
+                }
+
+                for (int i = 0; i < 16; i++)
+                {
+                    var procs = Process.GetProcessesByName("steam");
+                    bool stillRunning = procs.Length > 0;
+                    foreach (var p in procs) p.Dispose();
+                    if (!stillRunning) break;
+                    await Task.Delay(500);
+                }
+
+                foreach (var procName in new[] { "steam", "steamwebhelper" })
+                {
+                    foreach (var p in Process.GetProcessesByName(procName))
+                    {
+                        try { p.Kill(true); }
+                        catch (Exception ex) { Trace.WriteLine($"[SteamSaveMigrator] Aviso ao encerrar {procName}: {ex.Message}"); }
+                        finally { p.Dispose(); }
+                    }
+                }
+                await Task.Delay(800);
+            }
+            catch (Exception ex)
+            {
+                Trace.WriteLine($"[SteamSaveMigrator] Falha ao fechar Steam: {ex.Message}");
+            }
+        });
+
+        return (true, true);
+    }
+
+    private void TryRestartSteam()
+    {
+        try
+        {
+            var steamDir = _engine.SteamInfo.IsFound && !string.IsNullOrWhiteSpace(_engine.SteamInfo.SteamPath)
+                ? _engine.SteamInfo.SteamPath
+                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Steam");
+            var steamExe = Path.Combine(steamDir, "steam.exe");
+            if (File.Exists(steamExe))
+            {
+                Process.Start(new ProcessStartInfo(steamExe) { UseShellExecute = true })?.Dispose();
+            }
+        }
+        catch (Exception ex)
+        {
+            Trace.WriteLine($"[SteamSaveMigrator] Falha ao reiniciar a Steam: {ex.Message}");
+        }
+    }
+
+    private void MarkRestoredGameInWatcher(uint appId, string? targetUserProfile)
+    {
+        if (appId == 0 || _gameWatcher == null || _engine == null) return;
+        try
+        {
+            string? snapshotHash = null;
+            var installed = _engine.GetInstalledGames(includeRedistributables: true)
+                .FirstOrDefault(g => g.AppId == appId);
+            if (installed != null)
+            {
+                var scanned = _engine.ScanSavesForGame(installed, targetUserProfile);
+                snapshotHash = SteamGameWatcherService.ComputeSaveSnapshotHash(scanned);
+            }
+            _gameWatcher.MarkGameRecentlyRestored(appId, snapshotHash);
+        }
+        catch
+        {
+            _gameWatcher.MarkGameRecentlyRestored(appId);
+        }
+    }
+
     private async Task StartAutoRestoreAsync()
     {
         // Se houver múltiplos zips selecionados
@@ -983,6 +1096,13 @@ public partial class MainViewModel : ViewModelBase
         if (string.IsNullOrWhiteSpace(RestoreZipPath) || !File.Exists(RestoreZipPath))
         {
             StatusMessage = "Selecione um arquivo de backup (.zip) para restaurar.";
+            return;
+        }
+
+        var (proceed, restartSteam) = await EnsureSteamClosedForRestoreAsync(RestoreDryRun);
+        if (!proceed)
+        {
+            StatusMessage = "Restauração cancelada pelo usuário.";
             return;
         }
 
@@ -1097,6 +1217,7 @@ public partial class MainViewModel : ViewModelBase
 
                 if (!RestoreDryRun)
                 {
+                    MarkRestoredGameInWatcher(result.AppId, targetProfile);
                     var restoredGame = RestoreManifest?.GameName ?? Path.GetFileNameWithoutExtension(RestoreZipPath);
                     var firstDest = result.Items?.FirstOrDefault(i => i.Success && !string.IsNullOrWhiteSpace(i.DestinationPath))?.DestinationPath;
                     var destDir = !string.IsNullOrWhiteSpace(firstDest) ? Path.GetDirectoryName(firstDest) : targetProfile;
@@ -1117,6 +1238,10 @@ public partial class MainViewModel : ViewModelBase
         finally
         {
             IsRestoring = false;
+            if (restartSteam)
+            {
+                TryRestartSteam();
+            }
         }
     }
 
@@ -2301,6 +2426,13 @@ public partial class MainViewModel : ViewModelBase
     {
         if (SelectedCloudBackup == null) return;
 
+        var (proceed, restartSteam) = await EnsureSteamClosedForRestoreAsync(isDryRun: false);
+        if (!proceed)
+        {
+            StatusMessage = "Restauração da nuvem cancelada pelo usuário.";
+            return;
+        }
+
         IsCloudRestoring = true;
         CloudRestoreProgress = 0;
         CloudRestoreProgressText = "Iniciando download da nuvem...";
@@ -2366,6 +2498,7 @@ public partial class MainViewModel : ViewModelBase
 
             if (res.IsSuccess)
             {
+                MarkRestoredGameInWatcher(res.AppId, targetProfile);
                 var steamInfoMsg = res.SteamProfileMigrated
                     ? $" e convertidos para o perfil Steam '{SelectedTargetSteamAccount?.PersonaName ?? SelectedTargetSteamAccount?.SteamId3.ToString()}'"
                     : "";
@@ -2411,6 +2544,10 @@ public partial class MainViewModel : ViewModelBase
                 catch (Exception ex) { System.Diagnostics.Trace.WriteLine($"[SteamSaveMigrator] Falha ao remover ZIP temporário '{tempZip}': {ex.Message}"); }
             }
             IsCloudRestoring = false;
+            if (restartSteam)
+            {
+                TryRestartSteam();
+            }
         }
     }
 

@@ -200,6 +200,8 @@ public class BackupAndRestoreTests : IDisposable
         }
 
         var restoreService = new RestoreService();
+        var fakeSteamDir = Path.Combine(_tempRoot, "FakeSteam");
+        Directory.CreateDirectory(fakeSteamDir);
         var options = new PathConversionOptions
         {
             SourceUsername = "User",
@@ -207,6 +209,7 @@ public class BackupAndRestoreTests : IDisposable
             SourceSteamId3 = 81405752,
             TargetUsername = "Primo",
             TargetUserProfile = _targetUserDir,
+            TargetSteamPath = fakeSteamDir,
             TargetSteamId3 = 12345678,
             TargetGameInstallPath = targetInstallDir,
             OverwriteExisting = true
