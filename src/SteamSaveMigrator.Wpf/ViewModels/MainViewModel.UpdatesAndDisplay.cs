@@ -31,6 +31,9 @@ public partial class MainViewModel
     private string _latestVersionDisplay = string.Empty;
     private string _latestReleaseNotes = string.Empty;
     private GitHubReleaseInfo? _latestReleaseInfo;
+    private DateTime _lastAutoUpdateCheckUtc = DateTime.MinValue;
+    private string _lastNotifiedUpdateVersion = string.Empty;
+    private System.Windows.Threading.DispatcherTimer? _autoUpdateTimer;
 
     // Configurações de Resolução & Escala de Interface
     private string _selectedResolutionPreset = "Auto";
@@ -143,7 +146,13 @@ public partial class MainViewModel
     public bool IsDownloadingUpdate
     {
         get => _isDownloadingUpdate;
-        set => SetProperty(ref _isDownloadingUpdate, value);
+        set
+        {
+            if (SetProperty(ref _isDownloadingUpdate, value))
+            {
+                OnPropertyChanged(nameof(UpdateBannerText));
+            }
+        }
     }
 
     public bool HasUpdateAvailable
@@ -157,6 +166,7 @@ public partial class MainViewModel
                 OnPropertyChanged(nameof(UpdateBadgeText));
                 OnPropertyChanged(nameof(ShowUpdateBanner));
                 OnPropertyChanged(nameof(UpdateBannerMessage));
+                OnPropertyChanged(nameof(UpdateBannerText));
             }
         }
     }
@@ -166,6 +176,8 @@ public partial class MainViewModel
     public string UpdateBannerMessage => HasUpdateAvailable && !string.IsNullOrWhiteSpace(LatestVersionDisplay)
         ? $"🚀 Nova atualização disponível ({LatestVersionDisplay})! Clique em 'Atualizar Agora' para instalar."
         : string.Empty;
+
+    public string UpdateBannerText => IsDownloadingUpdate ? UpdateStatusText : UpdateBannerMessage;
 
     /// <summary>
     /// Registra uma entrada simplificada e legível no Histórico do Monitor (thread-safe).
@@ -194,7 +206,13 @@ public partial class MainViewModel
     public string UpdateStatusText
     {
         get => _updateStatusText;
-        set => SetProperty(ref _updateStatusText, value);
+        set
+        {
+            if (SetProperty(ref _updateStatusText, value))
+            {
+                OnPropertyChanged(nameof(UpdateBannerText));
+            }
+        }
     }
 
     public string LatestVersionDisplay
@@ -316,6 +334,24 @@ public partial class MainViewModel
     // MÉTODOS DE ATUALIZAÇÃO VIA GITHUB
     // =========================================================================
 
+    public void StartPeriodicUpdateChecks()
+    {
+        if (_autoUpdateTimer != null) return;
+        _autoUpdateTimer = new System.Windows.Threading.DispatcherTimer
+        {
+            Interval = TimeSpan.FromMinutes(30)
+        };
+        _autoUpdateTimer.Tick += (_, _) => _ = CheckForUpdatesIfDueAsync(minIntervalMinutes: 25);
+        _autoUpdateTimer.Start();
+    }
+
+    public async Task CheckForUpdatesIfDueAsync(int minIntervalMinutes = 10)
+    {
+        if (!AutoCheckUpdatesOnStartup || IsCheckingUpdates || IsDownloadingUpdate || HasUpdateAvailable) return;
+        if ((DateTime.UtcNow - _lastAutoUpdateCheckUtc).TotalMinutes < minIntervalMinutes) return;
+        await CheckForUpdatesAsync(silent: true);
+    }
+
     public async Task CheckForUpdatesOnStartupIfEnabledAsync()
     {
         if (!AutoCheckUpdatesOnStartup) return;
@@ -326,6 +362,7 @@ public partial class MainViewModel
     {
         if (IsCheckingUpdates || IsDownloadingUpdate) return;
 
+        _lastAutoUpdateCheckUtc = DateTime.UtcNow;
         IsCheckingUpdates = true;
         if (!silent)
         {
@@ -356,8 +393,9 @@ public partial class MainViewModel
                     : result.LatestRelease.ReleaseNotes;
                 UpdateStatusText = $"Nova versão disponível: v{result.LatestRelease.Version} (atual: v{AppVersion})";
 
-                if (silent)
+                if (silent && !string.Equals(_lastNotifiedUpdateVersion, result.LatestRelease.Version, StringComparison.OrdinalIgnoreCase))
                 {
+                    _lastNotifiedUpdateVersion = result.LatestRelease.Version;
                     NotificationRequested?.Invoke(
                         "Atualização Disponível",
                         $"SteamSave Migrator v{result.LatestRelease.Version} está disponível no GitHub. Abra ⚙️ Configurações → Atualizações para instalar.",

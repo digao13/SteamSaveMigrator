@@ -62,8 +62,9 @@ public partial class MainWindow : Window
             await vm.InitializeAsync();
             _trayService.UpdateWatcherStatus(vm.IsGameWatcherActive);
 
-            // Verifica atualizações no GitHub em segundo plano se habilitado
+            // Verifica atualizações no GitHub em segundo plano se habilitado e inicia checagem periódica (30 min)
             _ = vm.CheckForUpdatesOnStartupIfEnabledAsync();
+            vm.StartPeriodicUpdateChecks();
 
             // Se o aplicativo foi iniciado com o parâmetro --minimized (inicialização com o Windows/Steam)
             if (App.StartMinimized)
@@ -75,6 +76,11 @@ public partial class MainWindow : Window
 
     private void MainWindow_StateChanged(object? sender, EventArgs e)
     {
+        if (DataContext is MainViewModel vmState)
+        {
+            _ = vmState.CheckForUpdatesIfDueAsync(minIntervalMinutes: 10);
+        }
+
         if (WindowState == WindowState.Minimized)
         {
             if (DataContext is MainViewModel vm && vm.MinimizeToTrayOnClose)
@@ -148,6 +154,11 @@ public partial class MainWindow : Window
         WindowState = WindowState.Normal;
         Activate();
         Focus();
+
+        if (DataContext is MainViewModel vm)
+        {
+            _ = vm.CheckForUpdatesIfDueAsync(minIntervalMinutes: 10);
+        }
     }
 
     private void ExitApplicationCompletely()

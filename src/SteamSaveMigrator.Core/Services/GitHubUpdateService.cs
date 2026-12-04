@@ -307,7 +307,7 @@ public class GitHubUpdateService
         }
 
         var args = silent
-            ? "/VERYSILENT /SUPPRESSMSGBOXES /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS"
+            ? "/SILENT /SUPPRESSMSGBOXES /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS"
             : "/CLOSEAPPLICATIONS /RESTARTAPPLICATIONS";
 
         var psi = new ProcessStartInfo
