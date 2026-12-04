@@ -5,8 +5,8 @@ using System.Windows.Media;
 namespace SteamSaveMigrator.Wpf.Services;
 
 /// <summary>
-/// Gerencia a alternância em tempo real entre Tema Escuro (Obsidian Cyber)
-/// e Tema Claro (Clean Daylight) com alto contraste WCAG AA/AAA sem bugs de cor.
+/// Gerencia a alternância em tempo real entre Tema Escuro (Carbon Graphite — neutro elegante sem azulão)
+/// e Tema Claro (Clean Daylight) com 100% dos controles usando DynamicResource e alto contraste WCAG.
 /// </summary>
 public static class ThemeService
 {
@@ -22,27 +22,35 @@ public static class ThemeService
 
         if (isLight)
         {
-            SetBrush(res, "BrushBgDark", "#F1F5F9");
+            SetBrush(res, "BrushBgDark", "#F4F5F7");
             SetBrush(res, "BrushSurface", "#FFFFFF");
             SetBrush(res, "BrushSurfaceCard", "#FFFFFF");
-            SetBrush(res, "BrushSurfaceLight", "#E2E8F0");
+            SetBrush(res, "BrushSurfaceLight", "#EEF0F4");
 
-            SetBrush(res, "BrushBorder", "#CBD5E1");
-            SetBrush(res, "BrushBorderLight", "#94A3B8");
-            SetBrush(res, "BrushBorderAccent", "#0284C7");
+            SetBrush(res, "BrushInputBg", "#FFFFFF");
+            SetBrush(res, "BrushHeaderBg", "#E9ECF1");
+            SetBrush(res, "BrushSecondaryBtnBg", "#FFFFFF");
+            SetBrush(res, "BrushSecondaryBtnHover", "#E9ECF1");
+            SetBrush(res, "BrushSecondaryBtnActive", "#DDE2EA");
+            SetBrush(res, "BrushRowHover", "#EDF2FA");
+            SetBrush(res, "BrushRowSelected", "#E0E7FF");
 
-            SetBrush(res, "BrushAccent", "#0284C7");
-            SetBrush(res, "BrushAccentHover", "#0369A1");
-            SetBrush(res, "BrushAccentActive", "#075985");
+            SetBrush(res, "BrushBorder", "#D1D5DB");
+            SetBrush(res, "BrushBorderLight", "#9CA3AF");
+            SetBrush(res, "BrushBorderAccent", "#6366F1");
+
+            SetBrush(res, "BrushAccent", "#4F46E5");
+            SetBrush(res, "BrushAccentHover", "#4338CA");
+            SetBrush(res, "BrushAccentActive", "#3730A3");
 
             SetBrush(res, "BrushSteamGreen", "#059669");
             SetBrush(res, "BrushSteamGreenHover", "#047857");
             SetBrush(res, "BrushSteamGreenActive", "#065F46");
-            SetBrush(res, "BrushSteamGreenText", "#ECFDF5");
+            SetBrush(res, "BrushSteamGreenText", "#047857");
 
-            SetBrush(res, "BrushTextPrimary", "#0F172A");
-            SetBrush(res, "BrushTextSecondary", "#334155");
-            SetBrush(res, "BrushTextMuted", "#64748B");
+            SetBrush(res, "BrushTextPrimary", "#111827");
+            SetBrush(res, "BrushTextSecondary", "#4B5563");
+            SetBrush(res, "BrushTextMuted", "#6B7280");
 
             SetBrush(res, "BrushSuccess", "#059669");
             SetBrush(res, "BrushSuccessVibrant", "#059669");
@@ -61,27 +69,36 @@ public static class ThemeService
         }
         else
         {
-            SetBrush(res, "BrushBgDark", "#0B0F19");
-            SetBrush(res, "BrushSurface", "#111827");
-            SetBrush(res, "BrushSurfaceCard", "#161F30");
-            SetBrush(res, "BrushSurfaceLight", "#1E293B");
+            // Carbon Graphite (Preto/Grafite Neutro Moderno + Violeta + Esmeralda)
+            SetBrush(res, "BrushBgDark", "#0D0D11");
+            SetBrush(res, "BrushSurface", "#141419");
+            SetBrush(res, "BrushSurfaceCard", "#1A1A21");
+            SetBrush(res, "BrushSurfaceLight", "#23232C");
 
-            SetBrush(res, "BrushBorder", "#2D3B52");
-            SetBrush(res, "BrushBorderLight", "#3E5170");
-            SetBrush(res, "BrushBorderAccent", "#38BDF8");
+            SetBrush(res, "BrushInputBg", "#111116");
+            SetBrush(res, "BrushHeaderBg", "#16161C");
+            SetBrush(res, "BrushSecondaryBtnBg", "#23232C");
+            SetBrush(res, "BrushSecondaryBtnHover", "#2E2E3A");
+            SetBrush(res, "BrushSecondaryBtnActive", "#191920");
+            SetBrush(res, "BrushRowHover", "#262632");
+            SetBrush(res, "BrushRowSelected", "#312E59");
 
-            SetBrush(res, "BrushAccent", "#38BDF8");
-            SetBrush(res, "BrushAccentHover", "#7DD3FC");
-            SetBrush(res, "BrushAccentActive", "#0284C7");
+            SetBrush(res, "BrushBorder", "#2D2D38");
+            SetBrush(res, "BrushBorderLight", "#3E3E4D");
+            SetBrush(res, "BrushBorderAccent", "#A78BFA");
+
+            SetBrush(res, "BrushAccent", "#A78BFA");
+            SetBrush(res, "BrushAccentHover", "#C4B5FD");
+            SetBrush(res, "BrushAccentActive", "#7C3AED");
 
             SetBrush(res, "BrushSteamGreen", "#10B981");
             SetBrush(res, "BrushSteamGreenHover", "#059669");
             SetBrush(res, "BrushSteamGreenActive", "#047857");
-            SetBrush(res, "BrushSteamGreenText", "#ECFDF5");
+            SetBrush(res, "BrushSteamGreenText", "#34D399");
 
-            SetBrush(res, "BrushTextPrimary", "#F8FAFC");
-            SetBrush(res, "BrushTextSecondary", "#CBD5E1");
-            SetBrush(res, "BrushTextMuted", "#94A3B8");
+            SetBrush(res, "BrushTextPrimary", "#F4F4F6");
+            SetBrush(res, "BrushTextSecondary", "#B4B4BE");
+            SetBrush(res, "BrushTextMuted", "#7E7E8B");
 
             SetBrush(res, "BrushSuccess", "#10B981");
             SetBrush(res, "BrushSuccessVibrant", "#34D399");

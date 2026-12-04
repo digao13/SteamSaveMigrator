@@ -27,6 +27,13 @@ Com o **SteamSaveMigrator**, você faz backup de múltiplos jogos com apenas **1
 
 ---
 
+## ✨ Novidades da Versão v1.7.2
+
+- **🎨 Novo Tema Escuro Carbon Graphite (Sem Azulão!)**:
+  - Paleta moderna em preto/grafite neutro (`#0D0D11`, `#141419`, `#1A1A21`) com acento violeta (`#A78BFA`) e ações primárias em verde esmeralda (`#10B981`).
+- **☀️ Tema Claro 100% Corrigido (Zero Bugs de Contraste)**:
+  - Todos os controles (`TextBox`, `ComboBox`, `ButtonSecondaryStyle`, `DataGridColumnHeader`, `DataGridRow` e badges) em `App.xaml` migrados para `DynamicResource` (`BrushInputBg`, `BrushHeaderBg`, `BrushSecondaryBtnBg`, `BrushTextPrimary`), eliminando fundos escuros e textos invisíveis no modo claro.
+
 ## ✨ Novidades da Versão v1.7.0
 
 - **🎨 Nova Paleta de Cores & Tema Claro / Escuro (Zero Bugs de Contraste)**:
