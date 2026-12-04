@@ -38,6 +38,7 @@ public partial class MainViewModel
     private double? _lastWindowWidth;
     private double? _lastWindowHeight;
     private bool _lastWindowMaximized;
+    private string _appTheme = "Dark";
 
     // Eventos para comunicação com MainWindow
     public event Action<bool>? DisplaySettingsChanged;
@@ -51,6 +52,7 @@ public partial class MainViewModel
     public ICommand OpenSettingsCommand { get; private set; } = null!;
     public ICommand ApplyDisplaySettingsCommand { get; private set; } = null!;
     public ICommand ResetDisplaySettingsCommand { get; private set; } = null!;
+    public ICommand ToggleThemeCommand { get; private set; } = null!;
 
     public IReadOnlyList<ResolutionPresetOption> ResolutionPresets => WindowDisplayService.Presets;
     public string CurrentScreenSummary => WindowDisplayService.GetCurrentScreenSummary();
@@ -65,6 +67,13 @@ public partial class MainViewModel
         _lastWindowWidth = userSettings.LastWindowWidth;
         _lastWindowHeight = userSettings.LastWindowHeight;
         _lastWindowMaximized = userSettings.LastWindowMaximized;
+        _appTheme = userSettings.AppTheme;
+        ThemeService.ApplyTheme(_appTheme);
+
+        ToggleThemeCommand = new RelayCommand(() =>
+        {
+            AppTheme = IsLightTheme ? "Dark" : "Light";
+        });
 
         CheckForUpdatesCommand = new RelayCommand(async () => await CheckForUpdatesAsync(silent: false), () => !IsCheckingUpdates && !IsDownloadingUpdate);
         DownloadAndInstallUpdateCommand = new RelayCommand(async () => await DownloadAndInstallUpdateAsync(), () => HasUpdateAvailable && !IsDownloadingUpdate && _latestReleaseInfo != null);
@@ -221,6 +230,32 @@ public partial class MainViewModel
             }
         }
     }
+
+    public string AppTheme
+    {
+        get => _appTheme;
+        set
+        {
+            var normalized = string.Equals(value, "Light", StringComparison.OrdinalIgnoreCase) ? "Light" : "Dark";
+            if (SetProperty(ref _appTheme, normalized))
+            {
+                ThemeService.ApplyTheme(normalized);
+                OnPropertyChanged(nameof(IsLightTheme));
+                OnPropertyChanged(nameof(ThemeToggleIcon));
+                OnPropertyChanged(nameof(ThemeToggleTooltip));
+                SaveCurrentSettings();
+            }
+        }
+    }
+
+    public bool IsLightTheme
+    {
+        get => string.Equals(_appTheme, "Light", StringComparison.OrdinalIgnoreCase);
+        set => AppTheme = value ? "Light" : "Dark";
+    }
+
+    public string ThemeToggleIcon => IsLightTheme ? "🌙" : "☀️";
+    public string ThemeToggleTooltip => IsLightTheme ? "Alternar para Tema Escuro (Obsidian)" : "Alternar para Tema Claro (Daylight)";
 
     public void UpdateCapturedWindowGeometry(double? width, double? height, bool isMaximized)
     {

@@ -27,6 +27,14 @@ Com o **SteamSaveMigrator**, você faz backup de múltiplos jogos com apenas **1
 
 ---
 
+## ✨ Novidades da Versão v1.7.0
+
+- **🎨 Nova Paleta de Cores & Tema Claro / Escuro (Zero Bugs de Contraste)**:
+  - Nova paleta **Obsidian Cyber (Escuro)** com tons profundos de ardósia, ciano vibrante e verde esmeralda moderno.
+  - Novo **Tema Claro (Clean Daylight)** com alto contraste WCAG AA/AAA, alternável em 1 clique pelo botão **☀️ / 🌙** no cabeçalho ou em **⚙️ Configurações → Exibição & Janela** (com todos os recursos convertidos para `DynamicResource`).
+- **♻️ Aba Restaurar Saves 100% Sem Scroll Externo (Layout em 2 Colunas)**:
+  - Remodelagem completa removendo a barra de scroll externa: tabela de backups elástica ocupando o espaço livre acima, e na parte inferior **Destino da Restauração + Conquistas** lado a lado com **⚙️ Opções Avançadas** sempre visíveis (Usuário Destino, Pasta do Perfil, Modo Simulação Dry-Run e Sobrescrita).
+
 ## ✨ Novidades da Versão v1.6.1
 
 - **📁 Pasta Padrão de Instalação Corrigida**:

@@ -5,11 +5,11 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:SteamSaveMigrator.Wpf.ViewModels"
         mc:Ignorable="d"
-        Title="{Binding WindowTitle, FallbackValue='SteamSave Migrator v1.6.1 • Migrador, Conquistas e Conversor de Saves Steam'}"
+        Title="{Binding WindowTitle, FallbackValue='SteamSave Migrator v1.7.0 • Migrador, Conquistas e Conversor de Saves Steam'}"
         Height="760" Width="1200"
         MinHeight="560" MinWidth="800"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource BrushBgDark}"
+        Background="{DynamicResource BrushBgDark}"
         Icon="Assets/app_icon.ico">
 
     <Window.DataContext>
@@ -26,7 +26,7 @@
         <!-- ========================================================================= -->
         <!-- CABEÇALHO SUPERIOR (LIMPO, FUNCIONAL E COM ENGRENAGEM DE CONFIGURAÇÕES)    -->
         <!-- ========================================================================= -->
-        <Border Grid.Row="0" Background="{StaticResource BrushSurface}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,0,0,1.5" Padding="20,0">
+        <Border Grid.Row="0" Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="0,0,0,1.5" Padding="20,0">
             <Grid VerticalAlignment="Center">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -41,10 +41,10 @@
                     </Border>
                     <StackPanel VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="SteamSave" FontSize="20" FontWeight="Bold" Foreground="#FFFFFF" />
-                            <TextBlock Text="Migrator" FontSize="20" FontWeight="Light" Foreground="{StaticResource BrushAccent}" Margin="2,0,0,0" />
-                            <Border Background="{StaticResource BrushAccent}" CornerRadius="10" Padding="7,2" Margin="9,0,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding AppVersionDisplay, FallbackValue='v1.6.1'}" FontSize="10.5" FontWeight="Bold" Foreground="#0A0F18" />
+                            <TextBlock Text="SteamSave" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" />
+                            <TextBlock Text="Migrator" FontSize="20" FontWeight="Light" Foreground="{DynamicResource BrushAccent}" Margin="2,0,0,0" />
+                            <Border Background="{DynamicResource BrushAccent}" CornerRadius="10" Padding="7,2" Margin="9,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding AppVersionDisplay, FallbackValue='v1.7.0'}" FontSize="10.5" FontWeight="Bold" Foreground="#0A0F18" />
                             </Border>
                         </StackPanel>
                     </StackPanel>
@@ -54,7 +54,7 @@
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                     <!-- Feedback de Salvamento -->
                     <TextBlock Text="{Binding SettingsSavedFeedback}" FontSize="12" FontWeight="SemiBold"
-                               Foreground="{StaticResource BrushSuccessVibrant}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                               Foreground="{DynamicResource BrushSuccessVibrant}" VerticalAlignment="Center" Margin="0,0,12,0" />
 
                     <!-- Badge de Atualização Disponível no GitHub -->
                     <Button Content="{Binding UpdateBadgeText}"
@@ -65,13 +65,18 @@
                             ToolTip="Nova versão disponível no GitHub! Clique para baixar e instalar." />
 
                     <!-- Badge de Status da Steam -->
-                    <Border CornerRadius="14" Padding="12,5" Margin="0,0,8,0" Background="{StaticResource BrushSurfaceLight}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1">
+                    <Border CornerRadius="14" Padding="12,5" Margin="0,0,8,0" Background="{DynamicResource BrushSurfaceLight}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Ellipse Width="9" Height="9" Margin="0,0,7,0"
-                                     Fill="{Binding IsSteamFound, Converter={StaticResource BoolToVisConverter}, ConverterParameter={StaticResource BrushSuccessVibrant}}" />
-                            <TextBlock Text="{Binding SteamStatusText}" FontSize="12" FontWeight="SemiBold" Foreground="#FFFFFF" MaxWidth="360" TextTrimming="CharacterEllipsis" />
+                                     Fill="{Binding IsSteamFound, Converter={StaticResource BoolToVisConverter}, ConverterParameter={DynamicResource BrushSuccessVibrant}}" />
+                            <TextBlock Text="{Binding SteamStatusText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}" MaxWidth="360" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                     </Border>
+
+                    <!-- Botão Alternar Tema Claro / Escuro -->
+                    <Button Content="{Binding ThemeToggleIcon}" Style="{StaticResource ButtonSecondaryStyle}"
+                            Command="{Binding ToggleThemeCommand}" ToolTip="{Binding ThemeToggleTooltip}"
+                            Padding="10,7" FontSize="13.5" Margin="0,0,8,0" />
 
                     <!-- Botão Recarregar Steam Compacto -->
                     <Button Content="🔄" Style="{StaticResource ButtonSecondaryStyle}"
@@ -96,7 +101,7 @@
                     <Setter Property="FontFamily" Value="Segoe UI, sans-serif" />
                     <Setter Property="FontSize" Value="14" />
                     <Setter Property="FontWeight" Value="SemiBold" />
-                    <Setter Property="Foreground" Value="{StaticResource BrushTextSecondary}" />
+                    <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
                     <Setter Property="Background" Value="Transparent" />
                     <Setter Property="Padding" Value="20,11" />
                     <Setter Property="Margin" Value="0,0,6,0" />
@@ -114,13 +119,13 @@
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="tabBorder" Property="Background" Value="{StaticResource BrushSurfaceLight}" />
+                                        <Setter TargetName="tabBorder" Property="Background" Value="{DynamicResource BrushSurfaceLight}" />
                                         <Setter Property="Foreground" Value="#FFFFFF" />
                                     </Trigger>
                                     <Trigger Property="IsSelected" Value="True">
-                                        <Setter TargetName="tabBorder" Property="Background" Value="{StaticResource BrushSurfaceCard}" />
-                                        <Setter TargetName="tabBorder" Property="BorderBrush" Value="{StaticResource BrushAccent}" />
-                                        <Setter Property="Foreground" Value="{StaticResource BrushAccent}" />
+                                        <Setter TargetName="tabBorder" Property="Background" Value="{DynamicResource BrushSurfaceCard}" />
+                                        <Setter TargetName="tabBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource BrushAccent}" />
                                     </Trigger>
                                 </ControlTemplate.Triggers>
                             </ControlTemplate>
@@ -153,7 +158,7 @@
                             <Grid Grid.Column="0">
                                 <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Padding="12,8" FontSize="13.5" />
                                 <TextBlock Text="🔍 Filtrar jogos por nome ou AppID..." FontSize="13.5"
-                                           Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" Margin="14,0,0,0" IsHitTestVisible="False">
+                                           Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center" Margin="14,0,0,0" IsHitTestVisible="False">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Visibility" Value="Collapsed" />
@@ -180,12 +185,12 @@
 
                             <!-- Contador de Seleção -->
                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                <Border Background="{StaticResource BrushSurfaceLight}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="12" Padding="14,6" Margin="0,0,10,0">
+                                <Border Background="{DynamicResource BrushSurfaceLight}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="12" Padding="14,6" Margin="0,0,10,0">
                                     <TextBlock Text="{Binding SelectedGamesCount, StringFormat='{}{0} jogo(s) selecionado(s)'}"
-                                               FontSize="13" FontWeight="Bold" Foreground="{StaticResource BrushAccent}" />
+                                               FontSize="13" FontWeight="Bold" Foreground="{DynamicResource BrushAccent}" />
                                 </Border>
                                 <TextBlock Text="{Binding TotalGamesCount, StringFormat='(de {0} jogos)'}"
-                                           VerticalAlignment="Center" Foreground="{StaticResource BrushTextSecondary}" FontSize="12.5" FontWeight="SemiBold" />
+                                           VerticalAlignment="Center" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12.5" FontWeight="SemiBold" />
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -199,17 +204,17 @@
                                   CanUserAddRows="False"
                                   HeadersVisibility="Column"
                                   GridLinesVisibility="Horizontal"
-                                  HorizontalGridLinesBrush="{StaticResource BrushBorder}"
+                                  HorizontalGridLinesBrush="{DynamicResource BrushBorder}"
                                   Background="Transparent"
                                   BorderThickness="0"
-                                  RowBackground="{StaticResource BrushSurfaceCard}"
-                                  AlternatingRowBackground="{StaticResource BrushSurfaceLight}">
+                                  RowBackground="{DynamicResource BrushSurfaceCard}"
+                                  AlternatingRowBackground="{DynamicResource BrushSurfaceLight}">
                             <DataGrid.Columns>
                                 <!-- Checkbox de Seleção em Lote -->
                                 <DataGridCheckBoxColumn Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" Width="55">
                                     <DataGridCheckBoxColumn.HeaderTemplate>
                                         <DataTemplate>
-                                            <TextBlock Text="Sel." FontWeight="Bold" FontSize="13" Foreground="#FFFFFF" />
+                                            <TextBlock Text="Sel." FontWeight="Bold" FontSize="13" Foreground="{DynamicResource BrushTextPrimary}" />
                                         </DataTemplate>
                                     </DataGridCheckBoxColumn.HeaderTemplate>
                                 </DataGridCheckBoxColumn>
@@ -232,9 +237,9 @@
 
                             <StackPanel Grid.Column="0" VerticalAlignment="Center">
                                 <TextBlock Text="{Binding SelectedGame.Name, TargetNullValue='Selecione um jogo para escanear ou marque vários para backup em lote'}"
-                                           FontSize="16.5" FontWeight="Bold" Foreground="#FFFFFF" />
+                                           FontSize="16.5" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" />
                                 <TextBlock Text="{Binding SelectedGamesCount, StringFormat='{}{0} jogo(s) marcados para backup em lote'}"
-                                           FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource BrushAccent}" Margin="0,3,0,0" />
+                                           FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource BrushAccent}" Margin="0,3,0,0" />
                             </StackPanel>
 
                             <StackPanel Grid.Column="1" Orientation="Horizontal">
@@ -272,7 +277,7 @@
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="📁 Pasta de Backups:" FontSize="13.5" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <TextBlock Grid.Column="0" Text="📁 Pasta de Backups:" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center" Margin="0,0,10,0" />
                                 <TextBox Grid.Column="1" Text="{Binding BatchBackupOutputDir, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center" Padding="8,6" FontSize="13" />
                                 <Button Grid.Column="2" Content="📁 Escolher..." Style="{StaticResource ButtonSecondaryStyle}"
                                         Command="{Binding BrowseBatchBackupOutputDirCommand}" Margin="8,0,0,0" ToolTip="Escolher outra pasta permanente para salvar os backups" Padding="11,6" FontSize="12.5" />
@@ -291,16 +296,16 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="🎮 Backup Individual do Jogo" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource BrushAccent}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="0" Text="🎮 Backup Individual do Jogo" FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource BrushAccent}" VerticalAlignment="Center" />
                                     <Button Grid.Column="1" Content="🎮 Escolher Jogo na Biblioteca" Style="{StaticResource ButtonSecondaryStyle}"
                                             Command="{Binding GoToGamesTabCommand}" Padding="10,5" FontSize="12" VerticalAlignment="Center" />
                                 </Grid>
 
                                 <!-- Caso nenhum jogo esteja escaneado ainda -->
-                                <Border Background="{StaticResource BrushSurfaceLight}" CornerRadius="6" Padding="10,8" Margin="0,8,0,0"
+                                <Border Background="{DynamicResource BrushSurfaceLight}" CornerRadius="6" Padding="10,8" Margin="0,8,0,0"
                                         Visibility="{Binding BackupGame, Converter={StaticResource InverseNullToVisConverter}}">
                                     <TextBlock Text="ℹ️ Nenhum jogo selecionado individualmente. Na aba 'Jogos Instalados', clique em '🔍 Analisar Saves Deste Jogo'."
-                                               FontSize="12.5" Foreground="{StaticResource BrushTextSecondary}" TextWrapping="Wrap" />
+                                               FontSize="12.5" Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" />
                                 </Border>
 
                                 <!-- Caso haja um jogo escaneado -->
@@ -313,18 +318,18 @@
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0">
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding BackupGame.Name}" FontSize="18" FontWeight="Bold" Foreground="#FFFFFF" />
-                                                <Border Background="{StaticResource BrushSurfaceLight}" CornerRadius="6" Padding="8,2" Margin="10,0,0,0">
-                                                    <TextBlock Text="{Binding BackupGame.AppId, StringFormat='AppID: {0}'}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource BrushAccent}" />
+                                                <TextBlock Text="{Binding BackupGame.Name}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" />
+                                                <Border Background="{DynamicResource BrushSurfaceLight}" CornerRadius="6" Padding="8,2" Margin="10,0,0,0">
+                                                    <TextBlock Text="{Binding BackupGame.AppId, StringFormat='AppID: {0}'}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource BrushAccent}" />
                                                 </Border>
                                             </StackPanel>
                                             <TextBlock Text="{Binding BackupGame.TotalSaveFiles, StringFormat='{}{0} arquivo(s) de save identificados no sistema'}"
-                                                       FontSize="12.5" Foreground="{StaticResource BrushSuccessVibrant}" FontWeight="SemiBold" Margin="0,4,0,0" />
+                                                       FontSize="12.5" Foreground="{DynamicResource BrushSuccessVibrant}" FontWeight="SemiBold" Margin="0,4,0,0" />
                                         </StackPanel>
                                     </Grid>
 
                                     <!-- Destino do Arquivo .zip Individual -->
-                                    <TextBlock Text="Arquivo de Saída do Backup (.zip):" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,6" />
+                                    <TextBlock Text="Arquivo de Saída do Backup (.zip):" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,0,0,6" />
                                     <Grid Margin="0,0,0,14">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
@@ -338,14 +343,14 @@
 
                                     <!-- Barra de Progresso Individual -->
                                     <StackPanel Visibility="{Binding IsBackingUp, Converter={StaticResource BoolToVisConverter}}" Margin="0,0,0,14">
-                                        <ProgressBar Value="{Binding BackupProgress}" Height="10" Foreground="{StaticResource BrushSuccessVibrant}" Margin="0,0,0,6" />
-                                        <TextBlock Text="{Binding BackupProgressText}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource BrushAccent}" />
+                                        <ProgressBar Value="{Binding BackupProgress}" Height="10" Foreground="{DynamicResource BrushSuccessVibrant}" Margin="0,0,0,6" />
+                                        <TextBlock Text="{Binding BackupProgressText}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource BrushAccent}" />
                                     </StackPanel>
 
                                     <!-- Resumo do Resultado Individual -->
-                                    <Border Background="{StaticResource BrushSurfaceLight}" BorderBrush="{StaticResource BrushSuccessVibrant}" BorderThickness="1.5" CornerRadius="7" Padding="12,10" Margin="0,0,0,14"
+                                    <Border Background="{DynamicResource BrushSurfaceLight}" BorderBrush="{DynamicResource BrushSuccessVibrant}" BorderThickness="1.5" CornerRadius="7" Padding="12,10" Margin="0,0,0,14"
                                             Visibility="{Binding BackupResultSummary, Converter={StaticResource NullToVisConverter}}">
-                                        <TextBlock Text="{Binding BackupResultSummary}" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource BrushSuccessVibrant}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding BackupResultSummary}" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource BrushSuccessVibrant}" TextWrapping="Wrap" />
                                     </Border>
 
                                     <!-- Opção de envio para o Google Drive -->
@@ -361,26 +366,26 @@
                                             IsEnabled="{Binding IsBackingUp, Converter={StaticResource InverseBoolConverter}}" />
 
                                     <!-- Expander com Locais Detectados -->
-                                    <Expander Header="📂 Ver Pastas e Locais de Saves Detectados Deste Jogo" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource BrushTextSecondary}" Margin="0,14,0,0">
+                                    <Expander Header="📂 Ver Pastas e Locais de Saves Detectados Deste Jogo" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,14,0,0">
                                         <Border Style="{StaticResource CardBorderStyle}" Margin="0,8,0,0" Padding="12">
                                             <ItemsControl ItemsSource="{Binding BackupLocations}">
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate>
-                                                        <Border Background="{StaticResource BrushSurfaceLight}" CornerRadius="6" Padding="12,8" Margin="0,0,0,6" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1">
+                                                        <Border Background="{DynamicResource BrushSurfaceLight}" CornerRadius="6" Padding="12,8" Margin="0,0,0,6" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1">
                                                             <Grid>
                                                                 <Grid.ColumnDefinitions>
                                                                     <ColumnDefinition Width="140" />
                                                                     <ColumnDefinition Width="*" />
                                                                     <ColumnDefinition Width="120" />
                                                                 </Grid.ColumnDefinitions>
-                                                                <Border Grid.Column="0" Background="{StaticResource BrushAccent}" CornerRadius="4" Padding="6,3" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                                <Border Grid.Column="0" Background="{DynamicResource BrushAccent}" CornerRadius="4" Padding="6,3" HorizontalAlignment="Left" VerticalAlignment="Center">
                                                                     <TextBlock Text="{Binding LocationType}" FontSize="11.5" FontWeight="Bold" Foreground="#0A0F18" />
                                                                 </Border>
                                                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0">
-                                                                    <TextBlock Text="{Binding SourcePath}" FontSize="12.5" FontWeight="SemiBold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" />
-                                                                    <TextBlock Text="{Binding TokenizedPath, StringFormat='Token: {0}'}" FontSize="11.5" Foreground="{StaticResource BrushWarning}" Margin="0,2,0,0" />
+                                                                    <TextBlock Text="{Binding SourcePath}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}" TextTrimming="CharacterEllipsis" />
+                                                                    <TextBlock Text="{Binding TokenizedPath, StringFormat='Token: {0}'}" FontSize="11.5" Foreground="{DynamicResource BrushWarning}" Margin="0,2,0,0" />
                                                                 </StackPanel>
-                                                                <TextBlock Grid.Column="2" Text="{Binding FileCount, StringFormat='{}{0} arquivo(s)'}" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource BrushTextSecondary}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                                                <TextBlock Grid.Column="2" Text="{Binding FileCount, StringFormat='{}{0} arquivo(s)'}" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource BrushTextSecondary}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                                                             </Grid>
                                                         </Border>
                                                     </DataTemplate>
@@ -401,27 +406,27 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="📦 Backup em Lote (Múltiplos Jogos de Uma Vez)" FontSize="16" FontWeight="Bold" Foreground="{StaticResource BrushAccent}" />
+                                        <TextBlock Text="📦 Backup em Lote (Múltiplos Jogos de Uma Vez)" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource BrushAccent}" />
                                         <TextBlock Text="Faça o backup de todos os jogos selecionados com 1 clique. Cada jogo será empacotado individualmente com seu respectivo manifesto."
-                                                   FontSize="12.5" Foreground="{StaticResource BrushTextSecondary}" Margin="0,2,0,0" />
+                                                   FontSize="12.5" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,2,0,0" />
                                     </StackPanel>
-                                    <Border Grid.Column="1" Background="{StaticResource BrushAccent}" CornerRadius="12" Padding="14,6" VerticalAlignment="Center">
+                                    <Border Grid.Column="1" Background="{DynamicResource BrushAccent}" CornerRadius="12" Padding="14,6" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding SelectedGamesCount, StringFormat='{}{0} Jogos Marcados'}" FontWeight="Bold" Foreground="#0A0F18" FontSize="13" />
                                     </Border>
                                 </Grid>
 
-                                <Separator Background="{StaticResource BrushBorder}" Margin="0,14" />
+                                <Separator Background="{DynamicResource BrushBorder}" Margin="0,14" />
 
                                 <!-- Origem do Backup (Perfis de Captura) -->
-                                <Border Background="{StaticResource BrushSurfaceLight}" CornerRadius="8" Padding="14" Margin="0,0,0,16" BorderBrush="{StaticResource BrushBorderLight}" BorderThickness="1">
+                                <Border Background="{DynamicResource BrushSurfaceLight}" CornerRadius="8" Padding="14" Margin="0,0,0,16" BorderBrush="{DynamicResource BrushBorderLight}" BorderThickness="1">
                                     <Grid>
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
                                         <StackPanel Grid.Row="0" Margin="0,0,0,10">
-                                            <TextBlock Text="🎯 Origem do Backup (Perfis Selecionados para Captura)" FontSize="14" FontWeight="Bold" Foreground="#FFFFFF" />
-                                            <TextBlock Text="Selecione de qual conta Steam e usuário Windows os saves e conquistas serão arquivados:" FontSize="12.5" Foreground="{StaticResource BrushTextSecondary}" Margin="0,2,0,0" />
+                                            <TextBlock Text="🎯 Origem do Backup (Perfis Selecionados para Captura)" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" />
+                                            <TextBlock Text="Selecione de qual conta Steam e usuário Windows os saves e conquistas serão arquivados:" FontSize="12.5" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,2,0,0" />
                                         </StackPanel>
                                         <Grid Grid.Row="1">
                                             <Grid.ColumnDefinitions>
@@ -430,13 +435,13 @@
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
                                             <StackPanel Grid.Column="0">
-                                                <TextBlock Text="👤 Conta Steam de Origem:" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,6" />
+                                                <TextBlock Text="👤 Conta Steam de Origem:" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,0,0,6" />
                                                 <ComboBox ItemsSource="{Binding AvailableSteamAccounts}"
                                                           SelectedItem="{Binding SelectedSourceSteamAccount}"
                                                           DisplayMemberPath="DisplayName" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="2">
-                                                <TextBlock Text="💻 Usuário Windows de Origem:" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,6" />
+                                                <TextBlock Text="💻 Usuário Windows de Origem:" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,0,0,6" />
                                                 <ComboBox ItemsSource="{Binding AvailableWindowsProfiles}"
                                                           SelectedItem="{Binding SelectedSourceWindowsProfile}"
                                                           DisplayMemberPath="DisplayName" />
@@ -447,15 +452,15 @@
 
                                 <!-- Barra de Progresso do Lote -->
                                 <StackPanel Visibility="{Binding IsBatchBackingUp, Converter={StaticResource BoolToVisConverter}}" Margin="0,0,0,14">
-                                    <ProgressBar Value="{Binding BatchOverallProgress}" Height="12" Foreground="{StaticResource BrushSuccessVibrant}" Margin="0,0,0,8" />
-                                    <TextBlock Text="{Binding BatchOverallProgressText}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource BrushAccent}" />
-                                    <TextBlock Text="{Binding BatchCurrentGameText}" FontSize="13" Foreground="{StaticResource BrushTextSecondary}" Margin="0,4,0,0" />
+                                    <ProgressBar Value="{Binding BatchOverallProgress}" Height="12" Foreground="{DynamicResource BrushSuccessVibrant}" Margin="0,0,0,8" />
+                                    <TextBlock Text="{Binding BatchOverallProgressText}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource BrushAccent}" />
+                                    <TextBlock Text="{Binding BatchCurrentGameText}" FontSize="13" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,4,0,0" />
                                 </StackPanel>
 
                                 <!-- Resumo do Lote Concluído -->
-                                <Border Background="{StaticResource BrushSurfaceLight}" BorderBrush="{StaticResource BrushSuccessVibrant}" BorderThickness="1.5" CornerRadius="7" Padding="12,10" Margin="0,0,0,14"
+                                <Border Background="{DynamicResource BrushSurfaceLight}" BorderBrush="{DynamicResource BrushSuccessVibrant}" BorderThickness="1.5" CornerRadius="7" Padding="12,10" Margin="0,0,0,14"
                                         Visibility="{Binding BatchBackupSummary, Converter={StaticResource NullToVisConverter}}">
-                                    <TextBlock Text="{Binding BatchBackupSummary}" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource BrushSuccessVibrant}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding BatchBackupSummary}" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource BrushSuccessVibrant}" TextWrapping="Wrap" />
                                 </Border>
 
                                 <!-- Opção de envio para o Google Drive -->
@@ -499,11 +504,11 @@
                         <!-- Card 1: Jogos Detectados -->
                         <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Padding="16,14" Margin="0,0,10,0">
                             <StackPanel>
-                                <TextBlock Text="JOGOS IDENTIFICADOS" FontSize="11" FontWeight="Bold" Foreground="{StaticResource BrushTextMuted}" />
+                                <TextBlock Text="JOGOS IDENTIFICADOS" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource BrushTextMuted}" />
                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0" VerticalAlignment="Center">
                                     <TextBlock Text="🎮" FontSize="20" Margin="0,0,10,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding NonSteamTotalCount}" FontSize="24" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center" />
-                                    <TextBlock Text=" jogo(s)" FontSize="13" Foreground="{StaticResource BrushTextSecondary}" VerticalAlignment="Bottom" Margin="4,0,0,3" />
+                                    <TextBlock Text="{Binding NonSteamTotalCount}" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center" />
+                                    <TextBlock Text=" jogo(s)" FontSize="13" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Bottom" Margin="4,0,0,3" />
                                 </StackPanel>
                             </StackPanel>
                         </Border>
@@ -511,11 +516,11 @@
                         <!-- Card 2: Jogos Selecionados -->
                         <Border Grid.Column="1" Style="{StaticResource CardBorderStyle}" Padding="16,14" Margin="0,0,10,0">
                             <StackPanel>
-                                <TextBlock Text="SELECIONADOS PARA BACKUP" FontSize="11" FontWeight="Bold" Foreground="{StaticResource BrushTextMuted}" />
+                                <TextBlock Text="SELECIONADOS PARA BACKUP" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource BrushTextMuted}" />
                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0" VerticalAlignment="Center">
                                     <TextBlock Text="☑️" FontSize="20" Margin="0,0,10,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding NonSteamSelectedCount}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource BrushAccent}" VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding NonSteamTotalCount, StringFormat='(de {0})'}" FontSize="13" Foreground="{StaticResource BrushTextSecondary}" VerticalAlignment="Bottom" Margin="6,0,0,3" />
+                                    <TextBlock Text="{Binding NonSteamSelectedCount}" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource BrushAccent}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding NonSteamTotalCount, StringFormat='(de {0})'}" FontSize="13" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Bottom" Margin="6,0,0,3" />
                                 </StackPanel>
                             </StackPanel>
                         </Border>
@@ -523,10 +528,10 @@
                         <!-- Card 3: Tamanho Total -->
                         <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}" Padding="16,14" Margin="0,0,10,0">
                             <StackPanel>
-                                <TextBlock Text="TAMANHO DOS SAVES" FontSize="11" FontWeight="Bold" Foreground="{StaticResource BrushTextMuted}" />
+                                <TextBlock Text="TAMANHO DOS SAVES" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource BrushTextMuted}" />
                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0" VerticalAlignment="Center">
                                     <TextBlock Text="💾" FontSize="20" Margin="0,0,10,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding NonSteamTotalSizeFormatted}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource BrushSteamGreenText}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding NonSteamTotalSizeFormatted}" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource BrushSteamGreenText}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </StackPanel>
                         </Border>
@@ -539,8 +544,8 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                    <TextBlock Text="PASTAS DE CORREÇÕES" FontSize="11" FontWeight="Bold" Foreground="{StaticResource BrushTextMuted}" />
-                                    <TextBlock Text="CODEX, Rune, PLAZA, CPY, HOODLUM, Voices38..." FontSize="12.5" Foreground="#FFFFFF" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="PASTAS DE CORREÇÕES" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource BrushTextMuted}" />
+                                    <TextBlock Text="CODEX, Rune, PLAZA, CPY, HOODLUM, Voices38..." FontSize="12.5" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
                                 <Button Grid.Column="1" Content="📁 Ver Pastas" Style="{StaticResource ButtonSecondaryStyle}"
                                         Command="{Binding ToggleMonitoredLocationsCommand}"
@@ -564,7 +569,7 @@
                             <Grid Grid.Column="0" Margin="0,0,10,0">
                                 <TextBox Text="{Binding NonSteamSearchText, UpdateSourceTrigger=PropertyChanged}" Padding="12,8" FontSize="13.5" />
                                 <TextBlock Text="🔍 Filtrar por jogo, AppID ou correção..." FontSize="13"
-                                           Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" Margin="14,0,0,0" IsHitTestVisible="False">
+                                           Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center" Margin="14,0,0,0" IsHitTestVisible="False">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Visibility" Value="Collapsed" />
@@ -645,22 +650,22 @@
                             <StackPanel Visibility="{Binding IsNonSteamScanning, Converter={StaticResource BoolToVisConverter}}" Margin="0,0,0,8">
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                     <TextBlock Text="🔄 " FontSize="14" />
-                                    <TextBlock Text="{Binding NonSteamScanStatus}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource BrushAccent}" />
+                                    <TextBlock Text="{Binding NonSteamScanStatus}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource BrushAccent}" />
                                 </StackPanel>
-                                <ProgressBar IsIndeterminate="True" Height="6" Background="{StaticResource BrushSurfaceLight}" Foreground="{StaticResource BrushAccent}" />
+                                <ProgressBar IsIndeterminate="True" Height="6" Background="{DynamicResource BrushSurfaceLight}" Foreground="{DynamicResource BrushAccent}" />
                             </StackPanel>
 
                             <!-- Progresso de Backup -->
                             <StackPanel Visibility="{Binding IsNonSteamBackingUp, Converter={StaticResource BoolToVisConverter}}" Margin="0,0,0,8">
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                     <TextBlock Text="💾 " FontSize="14" />
-                                    <TextBlock Text="{Binding NonSteamBackupProgressText}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource BrushSteamGreenText}" />
+                                    <TextBlock Text="{Binding NonSteamBackupProgressText}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource BrushSteamGreenText}" />
                                 </StackPanel>
-                                <ProgressBar Value="{Binding NonSteamBackupProgress}" Maximum="100" Height="8" Background="{StaticResource BrushSurfaceLight}" Foreground="{StaticResource BrushSteamGreen}" />
+                                <ProgressBar Value="{Binding NonSteamBackupProgress}" Maximum="100" Height="8" Background="{DynamicResource BrushSurfaceLight}" Foreground="{DynamicResource BrushSteamGreen}" />
                             </StackPanel>
 
                             <!-- Resumo do Resultado do Backup -->
-                            <Border Background="{StaticResource BrushSuccessBg}" BorderBrush="{StaticResource BrushSuccessBorder}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,8">
+                            <Border Background="{DynamicResource BrushSuccessBg}" BorderBrush="{DynamicResource BrushSuccessBorder}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,8">
                                 <Border.Style>
                                     <Style TargetType="Border">
                                         <Setter Property="Visibility" Value="Visible" />
@@ -671,16 +676,16 @@
                                         </Style.Triggers>
                                     </Style>
                                 </Border.Style>
-                                <TextBlock Text="{Binding NonSteamBackupResultSummary}" FontSize="13" FontWeight="SemiBold" Foreground="#FFFFFF" />
+                                <TextBlock Text="{Binding NonSteamBackupResultSummary}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}" />
                             </Border>
 
                             <!-- Painel Expansível de Pastas Monitoradas -->
                             <StackPanel Visibility="{Binding ShowMonitoredLocations, Converter={StaticResource BoolToVisConverter}}">
                                 <Grid Margin="0,4,0,8">
-                                    <TextBlock Text="📂 Pastas Monitoradas Automaticamente para Correções Steam:" FontWeight="Bold" FontSize="13" Foreground="#FFFFFF" VerticalAlignment="Center" />
+                                    <TextBlock Text="📂 Pastas Monitoradas Automaticamente para Correções Steam:" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center" />
                                     <Button Content="Ocultar" Style="{StaticResource ButtonSecondaryStyle}" Command="{Binding ToggleMonitoredLocationsCommand}" HorizontalAlignment="Right" Padding="10,4" FontSize="11" />
                                 </Grid>
-                                <Border Background="{StaticResource BrushSurfaceLight}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="6" Padding="8" MaxHeight="140">
+                                <Border Background="{DynamicResource BrushSurfaceLight}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="6" Padding="8" MaxHeight="140">
                                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                                         <ItemsControl ItemsSource="{Binding MonitoredSearchLocations}">
                                             <ItemsControl.ItemTemplate>
@@ -691,11 +696,11 @@
                                                             <ColumnDefinition Width="*" />
                                                             <ColumnDefinition Width="Auto" />
                                                         </Grid.ColumnDefinitions>
-                                                        <Border Grid.Column="0" Background="{StaticResource BrushSurfaceCard}" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left">
-                                                            <TextBlock Text="{Binding CrackSource}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource BrushAccent}" />
+                                                        <Border Grid.Column="0" Background="{DynamicResource BrushSurfaceCard}" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left">
+                                                            <TextBlock Text="{Binding CrackSource}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource BrushAccent}" />
                                                         </Border>
-                                                        <TextBlock Grid.Column="1" Text="{Binding Path}" FontSize="12" Foreground="{StaticResource BrushTextSecondary}" VerticalAlignment="Center" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" />
-                                                        <TextBlock Grid.Column="2" Text="{Binding Description}" FontSize="11" Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Path}" FontSize="12" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Grid.Column="2" Text="{Binding Description}" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center" Margin="8,0,0,0" />
                                                     </Grid>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
@@ -722,17 +727,17 @@
                                       CanUserAddRows="False"
                                       HeadersVisibility="Column"
                                       GridLinesVisibility="Horizontal"
-                                      HorizontalGridLinesBrush="{StaticResource BrushBorder}"
+                                      HorizontalGridLinesBrush="{DynamicResource BrushBorder}"
                                       Background="Transparent"
                                       BorderThickness="0"
-                                      RowBackground="{StaticResource BrushSurfaceCard}"
-                                      AlternatingRowBackground="{StaticResource BrushSurfaceLight}">
+                                      RowBackground="{DynamicResource BrushSurfaceCard}"
+                                      AlternatingRowBackground="{DynamicResource BrushSurfaceLight}">
                                 <DataGrid.Columns>
                                     <!-- Checkbox Seleção em Lote -->
                                     <DataGridCheckBoxColumn Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" Width="50">
                                         <DataGridCheckBoxColumn.HeaderTemplate>
                                             <DataTemplate>
-                                                <TextBlock Text="Sel." FontWeight="Bold" FontSize="13" Foreground="#FFFFFF" />
+                                                <TextBlock Text="Sel." FontWeight="Bold" FontSize="13" Foreground="{DynamicResource BrushTextPrimary}" />
                                             </DataTemplate>
                                         </DataGridCheckBoxColumn.HeaderTemplate>
                                     </DataGridCheckBoxColumn>
@@ -741,8 +746,8 @@
                                     <DataGridTemplateColumn Header="Correção" Width="105" IsReadOnly="True">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <Border Background="{StaticResource BrushSurfaceLight}" BorderBrush="{StaticResource BrushBorderAccent}" BorderThickness="1" CornerRadius="4" Padding="6,3" HorizontalAlignment="Left" Margin="4,2">
-                                                    <TextBlock Text="{Binding CrackSource}" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource BrushAccent}" />
+                                                <Border Background="{DynamicResource BrushSurfaceLight}" BorderBrush="{DynamicResource BrushBorderAccent}" BorderThickness="1" CornerRadius="4" Padding="6,3" HorizontalAlignment="Left" Margin="4,2">
+                                                    <TextBlock Text="{Binding CrackSource}" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource BrushAccent}" />
                                                 </Border>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
@@ -803,30 +808,30 @@
 
                                 <!-- Título e Cabeçalho do Jogo -->
                                 <StackPanel Grid.Row="0" Margin="0,0,0,14">
-                                    <TextBlock Text="DETALHES DO SAVE" FontSize="11" FontWeight="Bold" Foreground="{StaticResource BrushTextMuted}" Margin="0,0,0,4" />
+                                    <TextBlock Text="DETALHES DO SAVE" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource BrushTextMuted}" Margin="0,0,0,4" />
                                     <TextBlock Text="{Binding SelectedNonSteamGame.GameName, TargetNullValue='Nenhum jogo selecionado'}"
-                                               FontSize="17" FontWeight="Bold" Foreground="#FFFFFF" TextWrapping="Wrap" />
+                                               FontSize="17" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" TextWrapping="Wrap" />
                                     <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                                        <Border Background="{StaticResource BrushSurfaceLight}" CornerRadius="4" Padding="6,2" Margin="0,0,6,0">
-                                            <TextBlock Text="{Binding SelectedNonSteamGame.CrackSource, StringFormat='Fonte: {0}'}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource BrushAccent}" />
+                                        <Border Background="{DynamicResource BrushSurfaceLight}" CornerRadius="4" Padding="6,2" Margin="0,0,6,0">
+                                            <TextBlock Text="{Binding SelectedNonSteamGame.CrackSource, StringFormat='Fonte: {0}'}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource BrushAccent}" />
                                         </Border>
-                                        <Border Background="{StaticResource BrushSurfaceLight}" CornerRadius="4" Padding="6,2">
-                                            <TextBlock Text="{Binding SelectedNonSteamGame.AppIdDisplay, StringFormat='AppID: {0}'}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource BrushTextSecondary}" />
+                                        <Border Background="{DynamicResource BrushSurfaceLight}" CornerRadius="4" Padding="6,2">
+                                            <TextBlock Text="{Binding SelectedNonSteamGame.AppIdDisplay, StringFormat='AppID: {0}'}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextSecondary}" />
                                         </Border>
                                     </StackPanel>
                                 </StackPanel>
 
                                 <!-- Caminho da Pasta -->
-                                <Border Grid.Row="1" Background="{StaticResource BrushSurfaceLight}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,12">
+                                <Border Grid.Row="1" Background="{DynamicResource BrushSurfaceLight}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,12">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                            <TextBlock Text="Caminho Local do Save:" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource BrushTextMuted}" />
+                                            <TextBlock Text="Caminho Local do Save:" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource BrushTextMuted}" />
                                             <TextBlock Text="{Binding SelectedNonSteamGame.SavePath, TargetNullValue='Selecione um jogo para ver o caminho'}"
-                                                       FontSize="11.5" Foreground="{StaticResource BrushTextSecondary}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                                       FontSize="11.5" Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" Margin="0,2,0,0" />
                                         </StackPanel>
                                         <Button Grid.Column="1" Content="📂" Style="{StaticResource ButtonSecondaryStyle}"
                                                 Command="{Binding OpenNonSteamFolderCommand}"
@@ -842,8 +847,8 @@
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="*" />
                                     </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Text="{Binding SelectedNonSteamGame.Files.Count, StringFormat='Arquivos Encontrados ({0}):'}" FontSize="12" FontWeight="SemiBold" Foreground="#FFFFFF" Margin="0,0,0,6" />
-                                    <Border Grid.Row="1" Background="{StaticResource BrushSurfaceLight}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="6" Padding="6">
+                                    <TextBlock Grid.Row="0" Text="{Binding SelectedNonSteamGame.Files.Count, StringFormat='Arquivos Encontrados ({0}):'}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,0,0,6" />
+                                    <Border Grid.Row="1" Background="{DynamicResource BrushSurfaceLight}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="6" Padding="6">
                                         <ListBox ItemsSource="{Binding SelectedNonSteamGame.Files}"
                                                  Background="Transparent" BorderThickness="0"
                                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
@@ -854,8 +859,8 @@
                                                             <ColumnDefinition Width="*" />
                                                             <ColumnDefinition Width="Auto" />
                                                         </Grid.ColumnDefinitions>
-                                                        <TextBlock Grid.Column="0" Text="{Binding RelativePath}" FontSize="11.5" Foreground="{StaticResource BrushTextSecondary}" TextTrimming="CharacterEllipsis" ToolTip="{Binding FullPath}" />
-                                                        <TextBlock Grid.Column="1" Text="{Binding SizeFormatted}" FontSize="11" Foreground="{StaticResource BrushTextMuted}" Margin="6,0,0,0" />
+                                                        <TextBlock Grid.Column="0" Text="{Binding RelativePath}" FontSize="11.5" Foreground="{DynamicResource BrushTextSecondary}" TextTrimming="CharacterEllipsis" ToolTip="{Binding FullPath}" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding SizeFormatted}" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" Margin="6,0,0,0" />
                                                     </Grid>
                                                 </DataTemplate>
                                             </ListBox.ItemTemplate>
@@ -881,17 +886,20 @@
             <!-- ABA 3: RESTAURAR SAVES (AUTOMÁTICO E TRANSPARENTE)                   -->
             <!-- ===================================================================== -->
             <TabItem Header="♻️  Restaurar Saves">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="0,12,0,0">
+                <Grid Margin="0,8,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
 
                         <!-- TABELA DE BACKUPS LOCAIS ARMAZENADOS NO COMPUTADOR -->
-                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,10" Padding="10">
+                        <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Margin="0,0,0,8" Padding="10">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="175" />
+                                    <RowDefinition Height="*" />
                                 </Grid.RowDefinitions>
 
                                 <!-- Header dos Backups Locais -->
@@ -900,8 +908,8 @@
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="📦 Backups Locais" FontSize="14.5" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center" Margin="0,0,10,0" />
-                                    <TextBlock Grid.Column="1" Text="{Binding LocalBackupsDirectoryDescription}" ToolTip="{Binding BatchBackupOutputDir}" FontSize="12" Foreground="{StaticResource BrushTextSecondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="0" Text="📦 Backups Locais" FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <TextBlock Grid.Column="1" Text="{Binding LocalBackupsDirectoryDescription}" ToolTip="{Binding BatchBackupOutputDir}" FontSize="12" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                 </Grid>
 
                                 <!-- Barra de Ações (WrapPanel compacto, sem sobrepor o título) -->
@@ -936,7 +944,7 @@
                                 <Grid Grid.Row="2" Margin="0,0,0,6">
                                     <TextBox Text="{Binding LocalSearchText, UpdateSourceTrigger=PropertyChanged}" Padding="8,5" FontSize="12.5" />
                                     <TextBlock Text="🔍 Filtrar histórico por Nome do Jogo, AppID, Usuário Steam ou Usuário Windows..." FontSize="12.5"
-                                               Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" Margin="12,0,32,0" IsHitTestVisible="False">
+                                               Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center" Margin="12,0,32,0" IsHitTestVisible="False">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Visibility" Value="Collapsed" />
@@ -965,24 +973,24 @@
                                 </Grid>
 
                                 <!-- Tabela de Backups Locais -->
-                                <Border Grid.Row="3" Background="{StaticResource BrushSurfaceLight}" CornerRadius="6" Padding="0">
+                                <Border Grid.Row="3" Background="{DynamicResource BrushSurfaceLight}" CornerRadius="6" Padding="0">
                                     <DataGrid ItemsSource="{Binding FilteredLocalBackups}"
                                               SelectedItem="{Binding SelectedLocalBackup}"
                                               AutoGenerateColumns="False"
                                               IsReadOnly="True"
                                               HeadersVisibility="Column"
                                               GridLinesVisibility="Horizontal"
-                                              HorizontalGridLinesBrush="{StaticResource BrushBorder}"
+                                              HorizontalGridLinesBrush="{DynamicResource BrushBorder}"
                                               Background="Transparent"
                                               BorderThickness="0"
-                                              RowBackground="{StaticResource BrushSurfaceCard}"
-                                              AlternatingRowBackground="{StaticResource BrushSurfaceLight}">
+                                              RowBackground="{DynamicResource BrushSurfaceCard}"
+                                              AlternatingRowBackground="{DynamicResource BrushSurfaceLight}">
                                         <DataGrid.Columns>
                                             <DataGridTextColumn Header="Jogo" Binding="{Binding GameName}" Width="1.8*" FontWeight="Bold" />
                                             <DataGridTextColumn Header="AppID" Binding="{Binding AppId}" Width="85" />
                                             <DataGridTextColumn Header="👤 Usuário Steam" Binding="{Binding SourceSteamDisplay}" Width="1.3*" />
                                             <DataGridTextColumn Header="💻 Usuário Windows" Binding="{Binding SourceUserDisplay}" Width="1.2*" />
-                                            <DataGridTextColumn Header="🏆 Conquistas" Binding="{Binding AchievementsDisplay}" Width="110" Foreground="{StaticResource BrushGold}" FontWeight="Bold" />
+                                            <DataGridTextColumn Header="🏆 Conquistas" Binding="{Binding AchievementsDisplay}" Width="110" Foreground="{DynamicResource BrushGold}" FontWeight="Bold" />
                                             <DataGridTextColumn Header="Tamanho" Binding="{Binding FormattedSize}" Width="95" />
                                             <DataGridTextColumn Header="Data do Backup" Binding="{Binding CreatedTime, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" Width="125" />
                                             <DataGridTemplateColumn Header="Nuvem" Width="95">
@@ -1002,160 +1010,124 @@
                             </Grid>
                         </Border>
 
-                        <!-- PAINEL DE DESTINO DA RESTAURAÇÃO (CROSS-STEAM & CROSS-WINDOWS) -->
-                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,8" Padding="10" BorderBrush="{StaticResource BrushBorderAccent}" BorderThickness="1.5">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
+                        <!-- PAINEL INFERIOR EM 2 COLUNAS LADO A LADO (DESTINO + OPÇÕES AVANÇADAS SEMPRE VISÍVEIS) -->
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.35*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="1*" />
+                            </Grid.ColumnDefinitions>
 
-                                <!-- Cabeçalho da Migração -->
-                                <StackPanel Grid.Row="0" Margin="0,0,0,12">
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="🎯" FontSize="16" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                        <TextBlock Text="Destino da Restauração Automática" FontSize="16" FontWeight="Bold" Foreground="#FFFFFF" />
-                                        <TextBlock Text=" (Conversão Inteligente de Perfil Steam e Windows)" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource BrushAccent}" Margin="4,0,0,0" />
-                                    </StackPanel>
-                                    <TextBlock Text="Os arquivos de save e conquistas serão convertidos e sincronizados diretamente para as contas abaixo:" FontSize="12.5" Foreground="{StaticResource BrushTextSecondary}" Margin="24,3,0,0" />
-                                </StackPanel>
+                            <!-- COLUNA ESQUERDA: DESTINO DA RESTAURAÇÃO & CONQUISTAS -->
+                            <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Padding="10" BorderBrush="{DynamicResource BrushBorderAccent}" BorderThickness="1.5">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
 
-                                <!-- Contas de Destino -->
-                                <Grid Grid.Row="1" Margin="0,0,0,14">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="16" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-
-                                    <!-- Conta Steam de Destino -->
-                                    <StackPanel Grid.Column="0">
-                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                            <TextBlock Text="👤" FontSize="14" Margin="0,0,6,0" />
-                                            <TextBlock Text="Perfil Steam Conectado / Destino:" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF" />
-                                        </StackPanel>
-                                        <ComboBox ItemsSource="{Binding AvailableSteamAccounts}"
-                                                  SelectedItem="{Binding SelectedTargetSteamAccount}"
-                                                  DisplayMemberPath="DisplayName" />
-                                        <TextBlock Text="Saves e conquistas serão sincronizados com este perfil Steam." FontSize="12" Foreground="{StaticResource BrushTextSecondary}" Margin="0,4,0,0" />
+                                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,6">
+                                        <TextBlock Text="🎯 Destino da Restauração" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" />
+                                        <TextBlock Text=" (Conversão Automática Steam &amp; Windows)" FontSize="11.5" Foreground="{DynamicResource BrushAccent}" VerticalAlignment="Center" />
                                     </StackPanel>
 
-                                    <!-- Usuário Windows de Destino -->
-                                    <StackPanel Grid.Column="2">
-                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                            <TextBlock Text="💻" FontSize="14" Margin="0,0,6,0" />
-                                            <TextBlock Text="Usuário Windows de Destino:" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF" />
-                                        </StackPanel>
-                                        <ComboBox ItemsSource="{Binding AvailableWindowsProfiles}"
-                                                  SelectedItem="{Binding SelectedTargetWindowsProfile}"
-                                                  DisplayMemberPath="DisplayName" />
-                                        <TextBlock Text="{Binding RestoreTargetProfile, StringFormat='Pasta Perfil: {0}'}" FontSize="12" Foreground="{StaticResource BrushTextSecondary}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
-                                    </StackPanel>
-                                </Grid>
-
-                                <!-- MÓDULO DE CONQUISTAS (ACHIEVEMENTS) - CARD ESTILO STEAM -->
-                                <Border Grid.Row="2" Background="{StaticResource BrushSurfaceLight}" CornerRadius="8" Padding="16" Margin="0,0,0,16"
-                                        BorderBrush="{StaticResource BrushBorderAccent}" BorderThickness="1.5"
-                                        Visibility="{Binding HasAchievementsInBackup, Converter={StaticResource BoolToVisConverter}}">
-                                    <Grid>
+                                    <!-- Contas de Destino -->
+                                    <Grid Grid.Row="1" Margin="0,0,0,8">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <TextBlock Text="🏆" FontSize="16" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                                <TextBlock Text="Módulo de Conquistas (Steam Achievements)" FontSize="14.5" FontWeight="Bold" Foreground="#FFFFFF" />
-                                                <Border Background="{StaticResource BrushSurfaceCard}" BorderBrush="{StaticResource BrushBorderAccent}" BorderThickness="1" CornerRadius="4" Padding="6,2" Margin="10,0,0,0">
-                                                    <TextBlock Text="Auto-Sincronização" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource BrushAccent}" />
-                                                </Border>
+
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="👤 Perfil Steam Destino:" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,3" />
+                                            <ComboBox ItemsSource="{Binding AvailableSteamAccounts}"
+                                                      SelectedItem="{Binding SelectedTargetSteamAccount}"
+                                                      DisplayMemberPath="DisplayName" />
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="💻 Usuário Windows Destino:" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,3" />
+                                            <ComboBox ItemsSource="{Binding AvailableWindowsProfiles}"
+                                                      SelectedItem="{Binding SelectedTargetWindowsProfile}"
+                                                      DisplayMemberPath="DisplayName" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- MÓDULO DE CONQUISTAS COMPACTO -->
+                                    <Border Grid.Row="2" Background="{DynamicResource BrushSurfaceLight}" CornerRadius="6" Padding="8,6" Margin="0,0,0,8"
+                                            BorderBrush="{DynamicResource BrushBorderAccent}" BorderThickness="1"
+                                            Visibility="{Binding HasAchievementsInBackup, Converter={StaticResource BoolToVisConverter}}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding RestoreAchievementsSummary}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource BrushAccent}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="Conquistas sincronizadas automaticamente ao restaurar." FontSize="11" Foreground="{DynamicResource BrushTextSecondary}" />
                                             </StackPanel>
-                                            <TextBlock Text="{Binding RestoreAchievementsSummary}" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource BrushAccent}" Margin="24,5,0,0" />
-                                            <TextBlock Text="Ao restaurar, todas as conquistas do save serão vinculadas automaticamente ao seu perfil Steam de destino!" FontSize="12.5" Foreground="{StaticResource BrushTextSecondary}" Margin="24,3,0,0" />
-                                        </StackPanel>
-                                        <Button Grid.Column="1" Content="🏆 Sincronizar Conquistas Avulso" Style="{StaticResource ButtonSecondaryStyle}"
-                                                Command="{Binding SyncAchievementsCommand}" VerticalAlignment="Center" Padding="14,8" FontSize="12.5" FontWeight="Bold"
-                                                ToolTip="Sincroniza apenas as conquistas com a conta Steam sem sobrescrever os arquivos de save" />
-                                    </Grid>
-                                </Border>
+                                            <Button Grid.Column="1" Content="🏆 Sincronizar Avulso" Style="{StaticResource ButtonSecondaryStyle}"
+                                                    Command="{Binding SyncAchievementsCommand}" VerticalAlignment="Center" Padding="9,5" FontSize="11.5" FontWeight="SemiBold" Margin="8,0,0,0" />
+                                        </Grid>
+                                    </Border>
 
-                                <!-- Barra de Progresso da Restauração -->
-                                <StackPanel Grid.Row="3" Visibility="{Binding IsRestoring, Converter={StaticResource BoolToVisConverter}}" Margin="0,0,0,14">
-                                    <ProgressBar Value="{Binding RestoreProgress}" Height="10" Foreground="{StaticResource BrushSuccessVibrant}" Margin="0,0,0,6" />
-                                    <TextBlock Text="{Binding RestoreProgressText}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource BrushSuccessVibrant}" />
-                                </StackPanel>
+                                    <!-- Progresso / Resultado -->
+                                    <StackPanel Grid.Row="3" Visibility="{Binding IsRestoring, Converter={StaticResource BoolToVisConverter}}" Margin="0,0,0,6">
+                                        <ProgressBar Value="{Binding RestoreProgress}" Height="7" Foreground="{DynamicResource BrushSuccessVibrant}" Margin="0,0,0,3" />
+                                        <TextBlock Text="{Binding RestoreProgressText}" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource BrushSuccessVibrant}" />
+                                    </StackPanel>
 
-                                <!-- Mensagem de Conclusão -->
-                                <TextBlock Grid.Row="4" Text="{Binding RestoreResultSummary}" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource BrushSuccessVibrant}" Margin="0,0,0,16" TextWrapping="Wrap"
-                                           Visibility="{Binding RestoreResultSummary, Converter={StaticResource NullToVisConverter}}" />
-
-                                <!-- Botão de Restauração em 1 Clique -->
-                                <Button Grid.Row="5" Content="⚡ Restaurar Automaticamente Agora (1 Clique)"
-                                        Style="{StaticResource ButtonPrimaryStyle}"
-                                        Command="{Binding StartAutoRestoreCommand}"
-                                        FontSize="15.5" FontWeight="Bold" Padding="26,13" HorizontalAlignment="Left"
-                                        IsEnabled="{Binding IsRestoring, Converter={StaticResource InverseBoolConverter}}" />
-                            </Grid>
-                        </Border>
-
-                        <!-- OPÇÕES AVANÇADAS -->
-                        <Expander Header="⚙️ Opções Avançadas (Personalizar caminhos e comportamento de sobrescrita)" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource BrushTextSecondary}" Margin="0,0,0,16">
-                            <Border Style="{StaticResource CardBorderStyle}" Margin="0,8,0,0" Padding="16">
-                                <StackPanel>
-                                    <Grid Margin="0,0,0,12">
+                                    <!-- Botão de Restauração + Feedback -->
+                                    <Grid Grid.Row="4">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                                            <TextBlock Text="Nome do Usuário Destino:" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,6" />
-                                            <TextBox Text="{Binding RestoreTargetUser, UpdateSourceTrigger=PropertyChanged}" />
+                                        <Button Grid.Column="0" Content="⚡ Restaurar Agora (1 Clique)"
+                                                Style="{StaticResource ButtonPrimaryStyle}"
+                                                Command="{Binding StartAutoRestoreCommand}"
+                                                FontSize="13.5" FontWeight="Bold" Padding="16,8"
+                                                IsEnabled="{Binding IsRestoring, Converter={StaticResource InverseBoolConverter}}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding RestoreResultSummary}" FontSize="12" FontWeight="Bold"
+                                                   Foreground="{DynamicResource BrushSuccessVibrant}" VerticalAlignment="Center" Margin="10,0,0,0" TextTrimming="CharacterEllipsis"
+                                                   Visibility="{Binding RestoreResultSummary, Converter={StaticResource NullToVisConverter}}" />
+                                    </Grid>
+                                </Grid>
+                            </Border>
+
+                            <!-- COLUNA DIREITA: OPÇÕES AVANÇADAS (SEMPRE VISÍVEL, SEM SCROLL) -->
+                            <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}" Padding="10">
+                                <StackPanel>
+                                    <TextBlock Text="⚙️ Opções Avançadas" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,0,0,6" />
+
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Usuário Destino:" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,3" />
+                                            <TextBox Text="{Binding RestoreTargetUser, UpdateSourceTrigger=PropertyChanged}" Padding="7,5" FontSize="12" />
                                         </StackPanel>
-                                        <StackPanel Grid.Column="1" Margin="8,0,0,0">
-                                            <TextBlock Text="Pasta do Perfil Destino:" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,6" />
-                                            <TextBox Text="{Binding RestoreTargetProfile, UpdateSourceTrigger=PropertyChanged}" />
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Pasta do Perfil:" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,3" />
+                                            <TextBox Text="{Binding RestoreTargetProfile, UpdateSourceTrigger=PropertyChanged}" Padding="7,5" FontSize="12" />
                                         </StackPanel>
                                     </Grid>
 
-                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                        <CheckBox Content="Modo Simulação (Dry-Run: testa sem gravar arquivos)"
-                                                  IsChecked="{Binding RestoreDryRun}" Foreground="{StaticResource BrushTextPrimary}" Margin="0,0,24,0" />
-                                        <CheckBox Content="Sobrescrever arquivos existentes no destino"
-                                                  IsChecked="{Binding RestoreOverwrite}" Foreground="{StaticResource BrushTextPrimary}" />
-                                    </StackPanel>
+                                    <CheckBox Content="Modo Simulação (Dry-Run: testa sem gravar arquivos)"
+                                              IsChecked="{Binding RestoreDryRun}" Foreground="{DynamicResource BrushTextPrimary}" FontSize="12" Margin="0,0,0,5" />
+                                    <CheckBox Content="Sobrescrever arquivos existentes no destino"
+                                              IsChecked="{Binding RestoreOverwrite}" Foreground="{DynamicResource BrushTextPrimary}" FontSize="12" />
                                 </StackPanel>
                             </Border>
-                        </Expander>
-
-                        <!-- RELATÓRIO DE ARQUIVOS RESTAURADOS -->
-                        <Border Style="{StaticResource CardBorderStyle}"
-                                Visibility="{Binding RestoreReports.Count, Converter={StaticResource BoolToVisConverter}}">
-                            <StackPanel>
-                                <TextBlock Text="Relatório Detalhado de Arquivos Restaurados" FontSize="15" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,10" />
-                                <DataGrid ItemsSource="{Binding RestoreReports}"
-                                          AutoGenerateColumns="False"
-                                          IsReadOnly="True"
-                                          HeadersVisibility="Column"
-                                          GridLinesVisibility="Horizontal"
-                                          HorizontalGridLinesBrush="{StaticResource BrushBorder}"
-                                          Background="Transparent"
-                                          BorderThickness="0"
-                                          RowBackground="{StaticResource BrushSurfaceCard}"
-                                          AlternatingRowBackground="{StaticResource BrushSurfaceLight}">
-                                    <DataGrid.Columns>
-                                        <DataGridTextColumn Header="Arquivo Original (Origem)" Binding="{Binding OriginalPath}" Width="*" />
-                                        <DataGridTextColumn Header="Novo Caminho no Destino" Binding="{Binding DestinationPath}" Width="*" />
-                                        <DataGridTextColumn Header="Status" Binding="{Binding Success}" Width="100" />
-                                    </DataGrid.Columns>
-                                </DataGrid>
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
-                </ScrollViewer>
+                        </Grid>
+                </Grid>
             </TabItem>
 
             <!-- ===================================================================== -->
@@ -1191,22 +1163,22 @@
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="☁️ Google Drive" FontSize="14.5" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center" Margin="0,0,10,0" />
-                                    <Border Grid.Column="1" Background="{StaticResource BrushSurfaceLight}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="10" Padding="10,4" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <TextBlock Grid.Column="0" Text="☁️ Google Drive" FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <Border Grid.Column="1" Background="{DynamicResource BrushSurfaceLight}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="10" Padding="10,4" HorizontalAlignment="Right" VerticalAlignment="Center">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <Ellipse Width="9" Height="9" Margin="0,0,6,0">
                                                 <Ellipse.Style>
                                                     <Style TargetType="Ellipse">
-                                                        <Setter Property="Fill" Value="{StaticResource BrushWarning}" />
+                                                        <Setter Property="Fill" Value="{DynamicResource BrushWarning}" />
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding IsGoogleDriveConnected}" Value="True">
-                                                                <Setter Property="Fill" Value="{StaticResource BrushSuccessVibrant}" />
+                                                                <Setter Property="Fill" Value="{DynamicResource BrushSuccessVibrant}" />
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
                                                 </Ellipse.Style>
                                             </Ellipse>
-                                            <TextBlock Text="{Binding GoogleDriveStatusText}" FontSize="11.5" FontWeight="SemiBold" Foreground="#FFFFFF" MaxWidth="280" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding GoogleDriveStatusText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}" MaxWidth="280" TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
                                     </Border>
                                 </Grid>
@@ -1245,8 +1217,8 @@
                                 </WrapPanel>
 
                                 <!-- Painel Expansível: Configuração de Credenciais OAuth -->
-                                <Border Grid.Row="2" Background="{StaticResource BrushSurfaceLight}" CornerRadius="8" Padding="14" Margin="0,12,0,0"
-                                        BorderBrush="{StaticResource BrushAccent}" BorderThickness="1.5"
+                                <Border Grid.Row="2" Background="{DynamicResource BrushSurfaceLight}" CornerRadius="8" Padding="14" Margin="0,12,0,0"
+                                        BorderBrush="{DynamicResource BrushAccent}" BorderThickness="1.5"
                                         Visibility="{Binding IsConfiguringCredentials, Converter={StaticResource BoolToVisConverter}}">
                                     <StackPanel>
                                         <Grid Margin="0,0,0,10">
@@ -1255,15 +1227,15 @@
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <StackPanel Grid.Column="0">
-                                                <TextBlock Text="🛠️ Configurar Credenciais OAuth (Google Cloud Console)" FontSize="14" FontWeight="Bold" Foreground="{StaticResource BrushAccent}" />
-                                                <TextBlock Text="Para conectar sua conta, o Google exige um aplicativo com OAuth de Desktop criado no Google Cloud." FontSize="12.5" Foreground="{StaticResource BrushTextSecondary}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                                                <TextBlock Text="🛠️ Configurar Credenciais OAuth (Google Cloud Console)" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource BrushAccent}" />
+                                                <TextBlock Text="Para conectar sua conta, o Google exige um aplicativo com OAuth de Desktop criado no Google Cloud." FontSize="12.5" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,2,0,0" TextWrapping="Wrap" />
                                             </StackPanel>
                                             <Button Grid.Column="1" Content="🌐 Abrir Google Cloud Console" Style="{StaticResource ButtonSecondaryStyle}"
                                                     Command="{Binding OpenGoogleConsoleCommand}" Padding="10,6" FontSize="12" VerticalAlignment="Center" />
                                         </Grid>
 
                                         <!-- Guia Passo a Passo: Habilitar API, Conta Teste e credentials.json -->
-                                        <Border Background="{StaticResource BrushSurfaceCard}" CornerRadius="6" Padding="12" Margin="0,0,0,10" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1">
+                                        <Border Background="{DynamicResource BrushSurfaceCard}" CornerRadius="6" Padding="12" Margin="0,0,0,10" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1">
                                             <StackPanel>
                                                 <Grid Margin="0,0,0,8">
                                                     <Grid.ColumnDefinitions>
@@ -1271,8 +1243,8 @@
                                                         <ColumnDefinition Width="Auto" />
                                                     </Grid.ColumnDefinitions>
                                                     <StackPanel Grid.Column="0">
-                                                        <TextBlock Text="📖 Guia Passo a Passo: Ativar API e Usuário Teste" FontWeight="Bold" FontSize="13" Foreground="#FFFFFF" />
-                                                        <TextBlock Text="Instruções para configurar a conta teste no Google Cloud e obter o arquivo .json" FontSize="12" Foreground="{StaticResource BrushTextSecondary}" Margin="0,2,0,0" />
+                                                        <TextBlock Text="📖 Guia Passo a Passo: Ativar API e Usuário Teste" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource BrushTextPrimary}" />
+                                                        <TextBlock Text="Instruções para configurar a conta teste no Google Cloud e obter o arquivo .json" FontSize="12" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,2,0,0" />
                                                     </StackPanel>
                                                     <StackPanel Grid.Column="1" Orientation="Horizontal">
                                                         <Button Content="📄 Abrir no Bloco de Notas" Style="{StaticResource ButtonSecondaryStyle}"
@@ -1283,8 +1255,8 @@
                                                                 ToolTip="Salva o arquivo de tutorial Como_Configurar_Google_Drive_SteamSaveMigrator.txt no seu Desktop" />
                                                     </StackPanel>
                                                 </Grid>
-                                                <Expander Header="👁️ Ler Tutorial Passo a Passo Aqui Mesmo" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource BrushAccent}">
-                                                    <Border Background="#0D1117" CornerRadius="6" Padding="10" Margin="0,6,0,0" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1">
+                                                <Expander Header="👁️ Ler Tutorial Passo a Passo Aqui Mesmo" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource BrushAccent}">
+                                                    <Border Background="#0D1117" CornerRadius="6" Padding="10" Margin="0,6,0,0" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1">
                                                         <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
                                                             <TextBox Text="{Binding OAuthGuideText, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
                                                                      Background="Transparent" BorderThickness="0" Foreground="#ECEFF1" FontSize="11.5" FontFamily="Consolas, Segoe UI, monospace" />
@@ -1295,15 +1267,15 @@
                                         </Border>
 
                                         <!-- Botão de Importação do credentials.json -->
-                                        <Border Background="{StaticResource BrushSurfaceCard}" CornerRadius="6" Padding="12" Margin="0,0,0,10" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1">
+                                        <Border Background="{DynamicResource BrushSurfaceCard}" CornerRadius="6" Padding="12" Margin="0,0,0,10" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
                                                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                                    <TextBlock Text="📁 Importar arquivo 'credentials.json'" FontWeight="Bold" FontSize="13" Foreground="{StaticResource BrushSuccessVibrant}" />
-                                                    <TextBlock Text="Baixado diretamente da página de credenciais do Google Cloud Console." FontSize="12" Foreground="{StaticResource BrushTextSecondary}" Margin="0,2,0,0" />
+                                                    <TextBlock Text="📁 Importar arquivo 'credentials.json'" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource BrushSuccessVibrant}" />
+                                                    <TextBlock Text="Baixado diretamente da página de credenciais do Google Cloud Console." FontSize="12" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,2,0,0" />
                                                 </StackPanel>
                                                 <Button Grid.Column="1" Content="Selecionar Arquivo .JSON" Style="{StaticResource ButtonPrimaryStyle}"
                                                         Command="{Binding ImportCredentialsJsonCommand}" Padding="14,8" FontSize="12.5" />
@@ -1311,12 +1283,12 @@
                                         </Border>
 
                                         <!-- Inserção manual de Client ID e Secret -->
-                                        <Expander Header="Ou inserir Client ID e Client Secret manualmente" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource BrushTextSecondary}">
+                                        <Expander Header="Ou inserir Client ID e Client Secret manualmente" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextSecondary}">
                                             <StackPanel Margin="0,8,0,0">
-                                                <TextBlock Text="Client ID:" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,4" />
+                                                <TextBlock Text="Client ID:" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,0,0,4" />
                                                 <TextBox Text="{Binding CustomClientId, UpdateSourceTrigger=PropertyChanged}" FontSize="12.5" Margin="0,0,0,8" />
 
-                                                <TextBlock Text="Client Secret:" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,4" />
+                                                <TextBlock Text="Client Secret:" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,0,0,4" />
                                                 <TextBox Text="{Binding CustomClientSecret, UpdateSourceTrigger=PropertyChanged}" FontSize="12.5" Margin="0,0,0,10" />
 
                                                 <Button Content="💾 Salvar Credenciais Digitadas" Style="{StaticResource ButtonSecondaryStyle}"
@@ -1326,7 +1298,7 @@
 
                                         <!-- Status da configuração -->
                                         <TextBlock Text="{Binding CredentialsStatusText}" FontSize="12.5" FontWeight="Bold"
-                                                   Foreground="{StaticResource BrushAccent}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource BrushAccent}" Margin="0,8,0,0" TextWrapping="Wrap"
                                                    Visibility="{Binding CredentialsStatusText, Converter={StaticResource NullToVisConverter}}" />
                                     </StackPanel>
                                 </Border>
@@ -1349,9 +1321,9 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="👁️ Monitor Steam" FontSize="14.5" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                        <Border Background="{StaticResource BrushSurfaceLight}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="10" Padding="8,3" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding WatcherStatusBadge}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource BrushAccent}" />
+                                        <TextBlock Text="👁️ Monitor Steam" FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <Border Background="{DynamicResource BrushSurfaceLight}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="10" Padding="8,3" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding WatcherStatusBadge}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource BrushAccent}" />
                                         </Border>
                                     </StackPanel>
 
@@ -1359,11 +1331,11 @@
                                         <Button.Style>
                                             <Style TargetType="Button" BasedOn="{StaticResource ButtonPrimaryStyle}">
                                                 <Setter Property="Content" Value="▶️ Iniciar" />
-                                                <Setter Property="Background" Value="{StaticResource BrushSteamGreen}" />
+                                                <Setter Property="Background" Value="{DynamicResource BrushSteamGreen}" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsGameWatcherActive}" Value="True">
                                                         <Setter Property="Content" Value="⏹️ Parar" />
-                                                        <Setter Property="Background" Value="{StaticResource BrushError}" />
+                                                        <Setter Property="Background" Value="{DynamicResource BrushError}" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
@@ -1376,8 +1348,8 @@
                                 </Grid>
 
                                 <!-- Último Evento Detectado -->
-                                <Border Grid.Row="1" Background="{StaticResource BrushSurfaceLight}" CornerRadius="5" Padding="10,6" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1">
-                                    <TextBlock Text="{Binding WatcherLastEventText, StringFormat='Atividade: {0}'}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource BrushAccent}" TextTrimming="CharacterEllipsis" />
+                                <Border Grid.Row="1" Background="{DynamicResource BrushSurfaceLight}" CornerRadius="5" Padding="10,6" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1">
+                                    <TextBlock Text="{Binding WatcherLastEventText, StringFormat='Atividade: {0}'}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource BrushAccent}" TextTrimming="CharacterEllipsis" />
                                 </Border>
                             </Grid>
                         </Border>
@@ -1410,8 +1382,8 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                        <TextBlock Text="☁️ Backups Armazenados na Nuvem" FontSize="16" FontWeight="Bold" Foreground="#FFFFFF" />
-                                        <TextBlock Text="{Binding FilteredCloudBackupsCount, StringFormat='Exibindo {0} backup(s) no Google Drive'}" FontSize="13" Foreground="{StaticResource BrushTextSecondary}" Margin="0,3,0,0" />
+                                        <TextBlock Text="☁️ Backups Armazenados na Nuvem" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" />
+                                        <TextBlock Text="{Binding FilteredCloudBackupsCount, StringFormat='Exibindo {0} backup(s) no Google Drive'}" FontSize="13" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,3,0,0" />
                                     </StackPanel>
 
                                     <StackPanel Grid.Column="1" Orientation="Horizontal">
@@ -1430,7 +1402,7 @@
                                 <Grid Grid.Row="1" Margin="0,0,0,12">
                                     <TextBox Text="{Binding CloudSearchText, UpdateSourceTrigger=PropertyChanged}" Padding="10,8" FontSize="13.5" />
                                     <TextBlock Text="🔍 Filtrar histórico por Nome do Jogo, AppID, Usuário Steam ou Usuário Windows..." FontSize="13.5"
-                                               Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" Margin="14,0,32,0" IsHitTestVisible="False">
+                                               Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center" Margin="14,0,32,0" IsHitTestVisible="False">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Visibility" Value="Collapsed" />
@@ -1459,24 +1431,24 @@
                                 </Grid>
 
                                 <!-- Tabela de Backups na Nuvem -->
-                                <Border Grid.Row="2" Background="{StaticResource BrushSurfaceLight}" CornerRadius="6" Padding="0">
+                                <Border Grid.Row="2" Background="{DynamicResource BrushSurfaceLight}" CornerRadius="6" Padding="0">
                                     <DataGrid ItemsSource="{Binding FilteredCloudBackups}"
                                               SelectedItem="{Binding SelectedCloudBackup}"
                                               AutoGenerateColumns="False"
                                               IsReadOnly="True"
                                               HeadersVisibility="Column"
                                               GridLinesVisibility="Horizontal"
-                                              HorizontalGridLinesBrush="{StaticResource BrushBorder}"
+                                              HorizontalGridLinesBrush="{DynamicResource BrushBorder}"
                                               Background="Transparent"
                                               BorderThickness="0"
-                                              RowBackground="{StaticResource BrushSurfaceCard}"
-                                              AlternatingRowBackground="{StaticResource BrushSurfaceLight}">
+                                              RowBackground="{DynamicResource BrushSurfaceCard}"
+                                              AlternatingRowBackground="{DynamicResource BrushSurfaceLight}">
                                         <DataGrid.Columns>
                                             <DataGridTextColumn Header="Jogo" Binding="{Binding GameName}" Width="1.8*" FontWeight="Bold" />
                                             <DataGridTextColumn Header="AppID" Binding="{Binding AppId}" Width="85" />
                                             <DataGridTextColumn Header="👤 Usuário Steam" Binding="{Binding SourceSteamDisplay}" Width="1.3*" />
                                             <DataGridTextColumn Header="💻 Usuário Windows" Binding="{Binding SourceUserDisplay}" Width="1.2*" />
-                                            <DataGridTextColumn Header="🏆 Conquistas" Binding="{Binding AchievementsDisplay}" Width="110" Foreground="{StaticResource BrushGold}" FontWeight="Bold" />
+                                            <DataGridTextColumn Header="🏆 Conquistas" Binding="{Binding AchievementsDisplay}" Width="110" Foreground="{DynamicResource BrushGold}" FontWeight="Bold" />
                                             <DataGridTextColumn Header="Tamanho" Binding="{Binding FormattedSize}" Width="95" />
                                             <DataGridTextColumn Header="Data de Envio" Binding="{Binding CreatedTime, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" Width="125" />
                                         </DataGrid.Columns>
@@ -1484,7 +1456,7 @@
                                 </Border>
 
                                 <!-- Painel de Destino da Restauração da Nuvem -->
-                                <Border Grid.Row="3" Background="{StaticResource BrushSurfaceCard}" CornerRadius="8" Padding="16,14" Margin="0,12,0,0" BorderBrush="{StaticResource BrushBorderAccent}" BorderThickness="1.5">
+                                <Border Grid.Row="3" Background="{DynamicResource BrushSurfaceCard}" CornerRadius="8" Padding="16,14" Margin="0,12,0,0" BorderBrush="{DynamicResource BrushBorderAccent}" BorderThickness="1.5">
                                     <Grid>
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto" />
@@ -1494,10 +1466,10 @@
                                         <StackPanel Grid.Row="0" Margin="0,0,0,12">
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                 <TextBlock Text="🎯" FontSize="16" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                                <TextBlock Text="Destino da Restauração Automática" FontSize="15" FontWeight="Bold" Foreground="#FFFFFF" />
-                                                <TextBlock Text=" (Conversão Inteligente de Perfil Steam e Windows)" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource BrushAccent}" Margin="4,0,0,0" />
+                                                <TextBlock Text="Destino da Restauração Automática" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" />
+                                                <TextBlock Text=" (Conversão Inteligente de Perfil Steam e Windows)" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource BrushAccent}" Margin="4,0,0,0" />
                                             </StackPanel>
-                                            <TextBlock Text="Os arquivos baixados da nuvem serão adaptados diretamente para as contas abaixo:" FontSize="12.5" Foreground="{StaticResource BrushTextSecondary}" Margin="24,3,0,0" />
+                                            <TextBlock Text="Os arquivos baixados da nuvem serão adaptados diretamente para as contas abaixo:" FontSize="12.5" Foreground="{DynamicResource BrushTextSecondary}" Margin="24,3,0,0" />
                                         </StackPanel>
 
                                         <Grid Grid.Row="1">
@@ -1511,7 +1483,7 @@
                                             <StackPanel Grid.Column="0">
                                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                                     <TextBlock Text="👤" FontSize="14" Margin="0,0,6,0" />
-                                                    <TextBlock Text="Perfil Steam de Destino:" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF" />
+                                                    <TextBlock Text="Perfil Steam de Destino:" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" />
                                                 </StackPanel>
                                                 <ComboBox ItemsSource="{Binding AvailableSteamAccounts}"
                                                           SelectedItem="{Binding SelectedTargetSteamAccount}"
@@ -1522,7 +1494,7 @@
                                             <StackPanel Grid.Column="2">
                                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                                     <TextBlock Text="💻" FontSize="14" Margin="0,0,6,0" />
-                                                    <TextBlock Text="Usuário Windows de Destino:" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF" />
+                                                    <TextBlock Text="Usuário Windows de Destino:" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" />
                                                 </StackPanel>
                                                 <ComboBox ItemsSource="{Binding AvailableWindowsProfiles}"
                                                           SelectedItem="{Binding SelectedTargetWindowsProfile}"
@@ -1535,14 +1507,14 @@
                                 <!-- Barra de Progresso de Restauração -->
                                 <StackPanel Grid.Row="4" Margin="0,12,0,0"
                                             Visibility="{Binding IsCloudRestoring, Converter={StaticResource BoolToVisConverter}}">
-                                    <TextBlock Text="{Binding CloudRestoreProgressText}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource BrushAccent}" Margin="0,0,0,4" />
-                                    <ProgressBar Value="{Binding CloudRestoreProgress}" Height="8" Background="{StaticResource BrushSurfaceLight}" Foreground="{StaticResource BrushSuccessVibrant}" />
+                                    <TextBlock Text="{Binding CloudRestoreProgressText}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource BrushAccent}" Margin="0,0,0,4" />
+                                    <ProgressBar Value="{Binding CloudRestoreProgress}" Height="8" Background="{DynamicResource BrushSurfaceLight}" Foreground="{DynamicResource BrushSuccessVibrant}" />
                                 </StackPanel>
 
                                 <!-- Resumo do Resultado da Restauração -->
-                                <Border Grid.Row="5" Background="{StaticResource BrushSurfaceLight}" BorderBrush="{StaticResource BrushSuccessVibrant}" BorderThickness="1.5" CornerRadius="7" Padding="12,10" Margin="0,10,0,0"
+                                <Border Grid.Row="5" Background="{DynamicResource BrushSurfaceLight}" BorderBrush="{DynamicResource BrushSuccessVibrant}" BorderThickness="1.5" CornerRadius="7" Padding="12,10" Margin="0,10,0,0"
                                         Visibility="{Binding CloudResultSummary, Converter={StaticResource NullToVisConverter}}">
-                                    <TextBlock Text="{Binding CloudResultSummary}" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource BrushSuccessVibrant}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding CloudResultSummary}" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource BrushSuccessVibrant}" TextWrapping="Wrap" />
                                 </Border>
                             </Grid>
                         </Border>
@@ -1561,20 +1533,20 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="Histórico do Monitor" FontSize="15" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="0" Text="Histórico do Monitor" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center" />
                                     <Button Grid.Column="1" Content="Limpar" Style="{StaticResource ButtonSecondaryStyle}"
                                             Command="{Binding ClearWatcherLogsCommand}" Padding="10,5" FontSize="12" />
                                 </Grid>
 
                                 <!-- Lista de Logs -->
-                                <Border Grid.Row="1" Background="{StaticResource BrushBgDark}" BorderBrush="{StaticResource BrushBorder}"
+                                <Border Grid.Row="1" Background="{DynamicResource BrushBgDark}" BorderBrush="{DynamicResource BrushBorder}"
                                         BorderThickness="1.5" CornerRadius="6" Padding="6">
                                     <ListBox ItemsSource="{Binding WatcherLogs}"
                                              Background="Transparent" BorderThickness="0" Padding="4"
                                              ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                                         <ListBox.ItemTemplate>
                                             <DataTemplate>
-                                                <TextBlock Text="{Binding}" FontSize="12" Foreground="{StaticResource BrushTextSecondary}"
+                                                <TextBlock Text="{Binding}" FontSize="12" Foreground="{DynamicResource BrushTextSecondary}"
                                                            Margin="2,3" TextWrapping="Wrap" FontFamily="Consolas, Cascadia Code, Courier New, monospace" />
                                             </DataTemplate>
                                         </ListBox.ItemTemplate>
@@ -1595,7 +1567,7 @@
                         <!-- Instalação da Steam -->
                         <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16" Padding="20">
                             <StackPanel>
-                                <TextBlock Text="Instalação da Steam no Computador" FontSize="16" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,14" />
+                                <TextBlock Text="Instalação da Steam no Computador" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,0,0,14" />
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" />
@@ -1607,14 +1579,14 @@
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
 
-                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Caminho da Steam:" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource BrushTextSecondary}" Margin="0,6" />
-                                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SteamInfo.SteamPath}" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource BrushSuccessVibrant}" Margin="0,6" />
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Caminho da Steam:" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,6" />
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SteamInfo.SteamPath}" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource BrushSuccessVibrant}" Margin="0,6" />
 
-                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Executável (steam.exe):" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource BrushTextSecondary}" Margin="0,6" />
-                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SteamInfo.SteamExe}" FontSize="13.5" FontWeight="SemiBold" Foreground="#FFFFFF" Margin="0,6" />
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Executável (steam.exe):" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,6" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SteamInfo.SteamExe}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,6" />
 
-                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Pasta Userdata:" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource BrushTextSecondary}" Margin="0,6" />
-                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SteamInfo.UserdataDirectory}" FontSize="13.5" FontWeight="SemiBold" Foreground="#FFFFFF" Margin="0,6" />
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Pasta Userdata:" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,6" />
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SteamInfo.UserdataDirectory}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,6" />
                                 </Grid>
                             </StackPanel>
                         </Border>
@@ -1622,11 +1594,11 @@
                         <!-- Contas de Usuário Steam -->
                         <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16" Padding="20">
                             <StackPanel>
-                                <TextBlock Text="Contas de Usuário Steam Registradas" FontSize="16" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,14" />
+                                <TextBlock Text="Contas de Usuário Steam Registradas" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,0,0,14" />
                                 <ItemsControl ItemsSource="{Binding SteamInfo.Accounts}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Border Background="{StaticResource BrushSurfaceLight}" CornerRadius="7" Padding="16,12" Margin="0,0,0,10" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1.5">
+                                            <Border Background="{DynamicResource BrushSurfaceLight}" CornerRadius="7" Padding="16,12" Margin="0,0,0,10" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1.5">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*" />
@@ -1634,18 +1606,18 @@
                                                     </Grid.ColumnDefinitions>
                                                     <StackPanel Grid.Column="0">
                                                         <StackPanel Orientation="Horizontal">
-                                                            <TextBlock Text="{Binding PersonaName}" FontSize="16" FontWeight="Bold" Foreground="#FFFFFF" />
-                                                            <TextBlock Text="{Binding AccountName, StringFormat=' ({0})'}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource BrushTextSecondary}" Margin="6,0,0,0" />
+                                                            <TextBlock Text="{Binding PersonaName}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" />
+                                                            <TextBlock Text="{Binding AccountName, StringFormat=' ({0})'}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextSecondary}" Margin="6,0,0,0" />
                                                         </StackPanel>
-                                                        <TextBlock Text="{Binding SteamId3, StringFormat='SteamID3: {0}'}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource BrushAccent}" Margin="0,4,0,0" />
-                                                        <TextBlock Text="{Binding SteamId64, StringFormat='SteamID64: {0}'}" FontSize="12" Foreground="{StaticResource BrushTextSecondary}" Margin="0,2,0,0" />
+                                                        <TextBlock Text="{Binding SteamId3, StringFormat='SteamID3: {0}'}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource BrushAccent}" Margin="0,4,0,0" />
+                                                        <TextBlock Text="{Binding SteamId64, StringFormat='SteamID64: {0}'}" FontSize="12" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,2,0,0" />
                                                     </StackPanel>
                                                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                                        <Border Background="{StaticResource BrushSuccessVibrant}" CornerRadius="6" Padding="10,4" Margin="0,0,8,0"
+                                                        <Border Background="{DynamicResource BrushSuccessVibrant}" CornerRadius="6" Padding="10,4" Margin="0,0,8,0"
                                                                 Visibility="{Binding IsActiveNow, Converter={StaticResource BoolToVisConverter}}">
                                                             <TextBlock Text="🟢 Conectado Agora" FontSize="12" FontWeight="Bold" Foreground="#000000" />
                                                         </Border>
-                                                        <Border Background="{StaticResource BrushAccent}" CornerRadius="6" Padding="10,4"
+                                                        <Border Background="{DynamicResource BrushAccent}" CornerRadius="6" Padding="10,4"
                                                                 Visibility="{Binding MostRecent, Converter={StaticResource BoolToVisConverter}}">
                                                             <TextBlock Text="Recente" FontSize="12" FontWeight="Bold" Foreground="#0A0F18" />
                                                         </Border>
@@ -1665,14 +1637,14 @@
         <!-- ========================================================================= -->
         <!-- BARRA DE STATUS INFERIOR                                                  -->
         <!-- ========================================================================= -->
-        <Border Grid.Row="2" Background="{StaticResource BrushSurface}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,1.5,0,0" Padding="24,0">
+        <Border Grid.Row="2" Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="0,1.5,0,0" Padding="24,0">
             <Grid VerticalAlignment="Center">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{Binding StatusMessage}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource BrushTextSecondary}" />
-                <TextBlock Grid.Column="1" Text="{Binding FooterStatusDisplay, FallbackValue='SteamSaveMigrator v1.5.0 • Backup em Lote, Conquistas &amp; Restauração Automática'}" FontSize="12" Foreground="{StaticResource BrushTextMuted}" />
+                <TextBlock Grid.Column="0" Text="{Binding StatusMessage}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextSecondary}" />
+                <TextBlock Grid.Column="1" Text="{Binding FooterStatusDisplay, FallbackValue='SteamSaveMigrator v1.5.0 • Backup em Lote, Conquistas &amp; Restauração Automática'}" FontSize="12" Foreground="{DynamicResource BrushTextMuted}" />
             </Grid>
         </Border>
     </Grid>

@@ -102,6 +102,17 @@ public class UserSettings
     public double? LastWindowWidth { get; set; }
     public double? LastWindowHeight { get; set; }
     public bool LastWindowMaximized { get; set; } = false;
+
+    private string _appTheme = "Dark";
+
+    /// <summary>
+    /// Tema visual da aplicação: "Dark" (Obsidian) ou "Light" (Daylight).
+    /// </summary>
+    public string AppTheme
+    {
+        get => _appTheme;
+        set => _appTheme = string.Equals(value, "Light", StringComparison.OrdinalIgnoreCase) ? "Light" : "Dark";
+    }
 }
 
 /// <summary>
