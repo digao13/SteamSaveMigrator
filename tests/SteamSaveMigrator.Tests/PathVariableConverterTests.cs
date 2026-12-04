@@ -136,4 +136,46 @@ public class PathVariableConverterTests
         Assert.Equal(expected, resolved);
         Assert.DoesNotContain(@"\AppData\Local\Low", resolved);
     }
+
+    [Fact]
+    public void Should_Tokenize_And_Resolve_GameInstall_Before_SteamPath()
+    {
+        var steamPath = @"C:\Program Files (x86)\Steam";
+        var gameInstallPath = @"C:\Program Files (x86)\Steam\steamapps\common\PBZ";
+        var saveFile = @"C:\Program Files (x86)\Steam\steamapps\common\PBZ\ProjectPBZ\Saved\SaveGames\Steam\76561198041671480\PBZSaveGame.sav";
+
+        var token = PathVariableConverter.Tokenize(saveFile, @"C:\Users\User", steamPath, gameInstallPath);
+        Assert.StartsWith("%GAME_INSTALL%", token);
+
+        var options = new PathConversionOptions
+        {
+            SourceSteamId3 = 81405752,
+            TargetSteamId3 = 1879694565,
+            TargetSteamPath = @"D:\Steam",
+            TargetGameInstallPath = @"F:\Jogos\PBZ"
+        };
+
+        var resolved = PathVariableConverter.Resolve(token, options);
+        var expected = Path.GetFullPath(@"F:\Jogos\PBZ\ProjectPBZ\Saved\SaveGames\Steam\76561199839960293\PBZSaveGame.sav");
+        Assert.Equal(expected, resolved);
+    }
+
+    [Fact]
+    public void Should_Resolve_Legacy_SteamAppsCommon_Paths_Retroactively_To_TargetGameInstallPath()
+    {
+        var legacyAbsPath = @"E:\SteamLibrary\steamapps\common\PBZ\ProjectPBZ\Saved\SaveGames\Steam\76561198041671480\PBZSaveGame.sav";
+        var legacySteamTokenPath = @"%STEAM_PATH%\steamapps\common\PBZ\ProjectPBZ\Saved\SaveGames\Steam\76561198041671480\PBZSaveGame.sav";
+
+        var options = new PathConversionOptions
+        {
+            SourceSteamId3 = 81405752,
+            TargetSteamId3 = 1879694565,
+            TargetSteamPath = @"C:\Steam",
+            TargetGameInstallPath = @"D:\Jogos\steamapps\common\PBZ"
+        };
+
+        var expected = Path.GetFullPath(@"D:\Jogos\steamapps\common\PBZ\ProjectPBZ\Saved\SaveGames\Steam\76561199839960293\PBZSaveGame.sav");
+        Assert.Equal(expected, PathVariableConverter.Resolve(legacyAbsPath, options));
+        Assert.Equal(expected, PathVariableConverter.Resolve(legacySteamTokenPath, options));
+    }
 }

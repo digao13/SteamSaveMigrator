@@ -98,6 +98,31 @@ public class RestoreService
                 SourceSteamPersonaName = options?.SourceSteamPersonaName ?? manifest.SourceSteamPersonaName
             };
 
+            if (string.IsNullOrWhiteSpace(effectiveOptions.TargetGameInstallPath) && manifest.AppId > 0)
+            {
+                try
+                {
+                    var steamInfo = Detectors.SteamDetector.Detect(effectiveOptions.TargetSteamPath);
+                    if (steamInfo.IsFound)
+                    {
+                        var libs = Detectors.GameDetector.DetectLibraries(steamInfo.SteamPath);
+                        var installedGames = Detectors.GameDetector.DetectInstalledGames(
+                            steamInfo with { Libraries = libs },
+                            includeRedistributables: true);
+                        var targetGame = installedGames.FirstOrDefault(g => g.AppId == manifest.AppId);
+                        if (!string.IsNullOrWhiteSpace(targetGame?.InstallPath))
+                        {
+                            effectiveOptions = effectiveOptions with
+                            {
+                                TargetGameInstallPath = targetGame.InstallPath,
+                                TargetSteamPath = effectiveOptions.TargetSteamPath ?? steamInfo.SteamPath
+                            };
+                        }
+                    }
+                }
+                catch { }
+            }
+
             var targetFolders = !string.IsNullOrWhiteSpace(effectiveOptions.TargetUserProfile)
                 ? WindowsKnownFolders.GetFoldersForUserProfile(effectiveOptions.TargetUserProfile)
                 : WindowsKnownFolders.GetFoldersForUsername(effectiveOptions.TargetUsername);
@@ -111,7 +136,6 @@ public class RestoreService
             int skippedCount = 0;
             int errorCount = 0;
             int fileIndex = 0;
-            int total = manifest.Entries.Count;
 
             // Se o usuário especificou explicitamente uma conta de origem nas opções para desambiguação,
             // filtra entradas de userdata de outras contas secundárias. Caso contrário, mantém todas as entradas do backup.
@@ -147,6 +171,28 @@ public class RestoreService
                     }).ToList();
                 }
             }
+
+            if (detectedSourceSteamId3.HasValue)
+            {
+                var primarySourceId64 = PathVariableConverter.SteamId3ToSteamId64(detectedSourceSteamId3.Value).ToString();
+                var steamId64Set = validEntries
+                    .SelectMany(e => e.TokenizedPath.Split(new[] { '\\', '/' }, StringSplitOptions.RemoveEmptyEntries))
+                    .Where(seg => seg.Length == 17 && seg.StartsWith("7656119", StringComparison.Ordinal) && ulong.TryParse(seg, out _))
+                    .Distinct(StringComparer.Ordinal)
+                    .ToList();
+
+                if (steamId64Set.Count > 1 && steamId64Set.Contains(primarySourceId64, StringComparer.Ordinal))
+                {
+                    validEntries = validEntries.Where(e =>
+                    {
+                        var segs = e.TokenizedPath.Split(new[] { '\\', '/' }, StringSplitOptions.RemoveEmptyEntries);
+                        var entryIds64 = segs.Where(seg => seg.Length == 17 && seg.StartsWith("7656119", StringComparison.Ordinal) && ulong.TryParse(seg, out _)).ToList();
+                        return entryIds64.Count == 0 || entryIds64.Contains(primarySourceId64, StringComparer.Ordinal);
+                    }).ToList();
+                }
+            }
+
+            int total = validEntries.Count;
 
             // Ordena as entradas para que arquivos com maior tamanho e data mais recente sejam restaurados primeiro,
             // garantindo que saves com progresso real prevaleçam sobre saves vazios ou intermediários

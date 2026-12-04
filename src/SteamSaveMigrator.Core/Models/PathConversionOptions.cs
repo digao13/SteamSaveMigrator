@@ -33,6 +33,12 @@ public record PathConversionOptions
     public string? TargetSteamPath { get; init; }
 
     /// <summary>
+    /// Pasta real de instalação do jogo no sistema de destino (ex: D:\SteamLibrary\steamapps\common\PBZ).
+    /// Usada para remapear saves armazenados dentro do diretório do jogo (%GAME_INSTALL% ou caminhos legados \steamapps\common\...).
+    /// </summary>
+    public string? TargetGameInstallPath { get; init; }
+
+    /// <summary>
     /// SteamID3 de origem (se houver).
     /// </summary>
     public uint? SourceSteamId3 { get; init; }

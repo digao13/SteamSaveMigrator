@@ -135,7 +135,7 @@ public class BackupService
                 }
 
                 // Tokeniza o caminho do arquivo
-                var tokenizedPath = PathVariableConverter.Tokenize(saveFile.FullPath, userProfile, steamPath);
+                var tokenizedPath = PathVariableConverter.Tokenize(saveFile.FullPath, userProfile, steamPath, game.InstallPath);
 
                 // Caminho dentro do Zip (normalizado com barras para padrão zip)
                 // Ex: saves/%LOCALAPPDATA%/EldenRing/save.sl2 -> saves/_LOCALAPPDATA_/EldenRing/save.sl2

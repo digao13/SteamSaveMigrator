@@ -1,7 +1,11 @@
 using System;
 using System.IO;
+using System.IO.Compression;
+using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 using SteamSaveMigrator.Core.Models;
+using SteamSaveMigrator.Core.Paths;
 using SteamSaveMigrator.Core.Services;
 using Xunit;
 
@@ -139,5 +143,85 @@ public class BackupAndRestoreTests : IDisposable
 
         Assert.Equal("SAVE_DATA_LEVEL_99", content1);
         Assert.Equal("QUEST_PROGRESS_COMPLETED", content2);
+    }
+
+    [Fact]
+    public async Task Should_Restore_Legacy_GameInstall_Zip_To_TargetGameInstallPath_And_Filter_Secondary_SteamId64()
+    {
+        var targetInstallDir = Path.Combine(_tempRoot, "D_Drive", "SteamLibrary", "steamapps", "common", "PBZ");
+        var legacyZipPath = Path.Combine(_tempRoot, "backups", "legacy_pbz.zip");
+        Directory.CreateDirectory(Path.GetDirectoryName(legacyZipPath)!);
+
+        var primaryContent = Encoding.UTF8.GetBytes("MAIN_SAVE_DATA");
+        var secondaryContent = Encoding.UTF8.GetBytes("SECONDARY_SAVE_DATA");
+
+        var manifest = new BackupManifest
+        {
+            AppId = 4115450,
+            GameName = "Phantom Blade Zero",
+            SourceUsername = "User",
+            SourceUserProfile = @"C:\Users\User",
+            SourceSteamId3 = 81405752,
+            SourceSteamId64 = 76561198041671480,
+            Entries = new()
+            {
+                new BackupManifestEntry
+                {
+                    OriginalFullPath = @"E:\SteamLibrary\steamapps\common\PBZ\ProjectPBZ\Saved\SaveGames\Steam\76561198041671480\PBZSaveGame.sav",
+                    TokenizedPath = @"E:\SteamLibrary\steamapps\common\PBZ\ProjectPBZ\Saved\SaveGames\Steam\76561198041671480\PBZSaveGame.sav",
+                    LocationType = SaveLocationType.Custom,
+                    ZipEntryName = "data/E/SteamLibrary/steamapps/common/PBZ/ProjectPBZ/Saved/SaveGames/Steam/76561198041671480/PBZSaveGame.sav",
+                    FileSizeBytes = primaryContent.Length,
+                    LastWriteTimeUtc = DateTime.UtcNow
+                },
+                new BackupManifestEntry
+                {
+                    OriginalFullPath = @"E:\SteamLibrary\steamapps\common\PBZ\ProjectPBZ\Saved\SaveGames\Steam\76561199839960293\PBZSaveGame.sav",
+                    TokenizedPath = @"E:\SteamLibrary\steamapps\common\PBZ\ProjectPBZ\Saved\SaveGames\Steam\76561199839960293\PBZSaveGame.sav",
+                    LocationType = SaveLocationType.Custom,
+                    ZipEntryName = "data/E/SteamLibrary/steamapps/common/PBZ/ProjectPBZ/Saved/SaveGames/Steam/76561199839960293/PBZSaveGame.sav",
+                    FileSizeBytes = secondaryContent.Length,
+                    LastWriteTimeUtc = DateTime.UtcNow
+                }
+            }
+        };
+
+        using (var fs = new FileStream(legacyZipPath, FileMode.Create, FileAccess.Write))
+        using (var archive = new ZipArchive(fs, ZipArchiveMode.Create))
+        {
+            var e1 = archive.CreateEntry(manifest.Entries[0].ZipEntryName);
+            using (var s = e1.Open()) await s.WriteAsync(primaryContent);
+
+            var e2 = archive.CreateEntry(manifest.Entries[1].ZipEntryName);
+            using (var s = e2.Open()) await s.WriteAsync(secondaryContent);
+
+            var mf = archive.CreateEntry("manifest.json");
+            using (var s = mf.Open()) await JsonSerializer.SerializeAsync(s, manifest);
+        }
+
+        var restoreService = new RestoreService();
+        var options = new PathConversionOptions
+        {
+            SourceUsername = "User",
+            SourceUserProfile = @"C:\Users\User",
+            SourceSteamId3 = 81405752,
+            TargetUsername = "Primo",
+            TargetUserProfile = _targetUserDir,
+            TargetSteamId3 = 12345678,
+            TargetGameInstallPath = targetInstallDir,
+            OverwriteExisting = true
+        };
+
+        var result = await restoreService.RestoreBackupAsync(legacyZipPath, options);
+        Assert.True(result.IsSuccess);
+        Assert.Equal(1, result.SuccessCount);
+
+        var targetId64 = PathVariableConverter.SteamId3ToSteamId64(12345678).ToString();
+        var expectedFile = Path.Combine(targetInstallDir, "ProjectPBZ", "Saved", "SaveGames", "Steam", targetId64, "PBZSaveGame.sav");
+        var secondaryFile = Path.Combine(targetInstallDir, "ProjectPBZ", "Saved", "SaveGames", "Steam", "76561199839960293", "PBZSaveGame.sav");
+
+        Assert.True(File.Exists(expectedFile), $"Save esperado não encontrado em: {expectedFile}");
+        Assert.False(File.Exists(secondaryFile), "Conta secundária 76561199839960293 não deveria ser restaurada.");
+        Assert.Equal("MAIN_SAVE_DATA", await File.ReadAllTextAsync(expectedFile));
     }
 }

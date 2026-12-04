@@ -23,17 +23,25 @@ public static class PathVariableConverter
     public const string TokenSavedGames = "%SAVEDGAMES%";
     public const string TokenSteamPath = "%STEAM_PATH%";
     public const string TokenSteamUserdata = "%STEAM_USERDATA%";
+    public const string TokenGameInstall = "%GAME_INSTALL%";
 
     /// <summary>
     /// Converte um caminho absoluto do sistema em um caminho parametrizado/tokenizado.
     /// Exemplo: C:\Users\USUARIO_ANTIGO\AppData\Local\Game -> %LOCALAPPDATA%\Game
     /// </summary>
-    public static string Tokenize(string fullPath, string sourceUserProfile, string? steamPath = null)
+    public static string Tokenize(string fullPath, string sourceUserProfile, string? steamPath = null, string? gameInstallPath = null)
     {
         if (string.IsNullOrWhiteSpace(fullPath)) return string.Empty;
 
         var normalizedPath = Path.GetFullPath(fullPath);
         var sourceFolders = WindowsKnownFolders.GetFoldersForUserProfile(sourceUserProfile);
+
+        // Verifica pasta de instalação do jogo antes de steamPath (para jogos dentro de C:\Program Files (x86)\Steam\steamapps\common\...)
+        if (!string.IsNullOrWhiteSpace(gameInstallPath) && IsPathUnder(normalizedPath, gameInstallPath))
+        {
+            var relative = GetRelativeSubPath(normalizedPath, gameInstallPath);
+            return Path.Combine(TokenGameInstall, relative);
+        }
 
         // Verifica Steam Userdata
         if (!string.IsNullOrWhiteSpace(steamPath))
@@ -120,6 +128,7 @@ public static class PathVariableConverter
     /// </summary>
     public static string Resolve(string path, PathConversionOptions options)
     {
+        if (options is null) throw new ArgumentNullException(nameof(options));
         if (string.IsNullOrWhiteSpace(path)) return string.Empty;
 
         var targetFolders = !string.IsNullOrWhiteSpace(options.TargetUserProfile)
@@ -127,6 +136,7 @@ public static class PathVariableConverter
             : WindowsKnownFolders.GetFoldersForUsername(options.TargetUsername);
 
         var result = path;
+        bool resolvedFromGameInstallToken = false;
 
         // Se o caminho começa com tokens conhecidos
         if (result.StartsWith(TokenSteamUserdata, StringComparison.OrdinalIgnoreCase))
@@ -158,7 +168,16 @@ public static class PathVariableConverter
             return Path.GetFullPath(Path.Combine(userdataDir, relative));
         }
 
-        if (result.StartsWith(TokenSteamPath, StringComparison.OrdinalIgnoreCase))
+        if (result.StartsWith(TokenGameInstall, StringComparison.OrdinalIgnoreCase))
+        {
+            if (!string.IsNullOrWhiteSpace(options.TargetGameInstallPath))
+            {
+                var relative = result.Substring(TokenGameInstall.Length).TrimStart('\\', '/');
+                result = Path.Combine(options.TargetGameInstallPath, relative);
+                resolvedFromGameInstallToken = true;
+            }
+        }
+        else if (result.StartsWith(TokenSteamPath, StringComparison.OrdinalIgnoreCase))
         {
             var steamDir = !string.IsNullOrWhiteSpace(options.TargetSteamPath)
                 ? options.TargetSteamPath
@@ -252,6 +271,32 @@ public static class PathVariableConverter
                     {
                         var relativeFromUser = result.Substring(nextSlash).TrimStart('\\', '/');
                         result = Path.Combine(targetFolders.UserProfile, relativeFromUser);
+                    }
+                }
+            }
+        }
+
+        // Fallback retroativo para backups antigos que gravaram caminho absoluto ou %STEAM_PATH%\steamapps\common\<GameDir>\...
+        if (!resolvedFromGameInstallToken && !string.IsNullOrWhiteSpace(options.TargetGameInstallPath))
+        {
+            var normalizedTargetInstall = Path.GetFullPath(options.TargetGameInstallPath).TrimEnd('\\', '/');
+            if (!IsPathUnder(result, normalizedTargetInstall))
+            {
+                const string marker = "\\steamapps\\common\\";
+                var normalizedForSearch = result.Replace('/', '\\');
+                var markerIdx = normalizedForSearch.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+                if (markerIdx >= 0)
+                {
+                    var afterCommon = normalizedForSearch.Substring(markerIdx + marker.Length);
+                    var nextSlash = afterCommon.IndexOf('\\');
+                    if (nextSlash >= 0)
+                    {
+                        var relativeAfterGameDir = afterCommon.Substring(nextSlash + 1).TrimStart('\\');
+                        result = Path.Combine(normalizedTargetInstall, relativeAfterGameDir);
+                    }
+                    else if (!string.IsNullOrWhiteSpace(afterCommon))
+                    {
+                        result = normalizedTargetInstall;
                     }
                 }
             }
