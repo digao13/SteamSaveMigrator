@@ -27,6 +27,14 @@ Com o **SteamSaveMigrator**, você faz backup de múltiplos jogos com apenas **1
 
 ---
 
+## ✨ Novidades da Versão v1.8.3
+
+- **🧹 Filtro Inteligente de Limpeza nos Backups (Saves Mais Leves e Consistentes)**:
+  - O detector de saves (`SaveLocationDetector.IsJunkOrCacheFile`) agora ignora automaticamente arquivos e pastas de diagnóstico/cache que inchavam os `.zip` sem necessidade:
+    - **Extensões ignoradas:** `.log`, `.dmp`, `.mdmp`, `.hdmp`, `.tmp`, `.etl`, `.crash`, `.upipelinecache`, `.ushaderprecache`, `.dxvk-cache`.
+    - **Pastas ignoradas:** `Logs`, `Crashes`, `*Crashes` (ex.: `PBZCrashes`), `CrashReportClient`, `CrashDumps`, `WebCache`, `ShaderCache`, `D3DSCache`, `PipelineCaches`, `GPUCache`, `Code Cache` e `Telemetry`.
+  - Mantém **100% dos arquivos de save reais** (`.sav`, `.sl2`, `.dat`, `.bin`, `.json`, `.ini`, etc.), reduzindo drasticamente o tamanho dos backups (ex.: de ~100 MB para poucos MB em jogos Unreal Engine) e acelerando o envio/download no Google Drive.
+
 ## ✨ Novidades da Versão v1.8.2
 
 - **⏪ Rollback Seguro de Saves Mais Antigos / Menores (Nuvem e Local)**:

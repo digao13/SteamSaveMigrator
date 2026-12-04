@@ -484,6 +484,39 @@ public static class SaveLocationDetector
         return list.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
 
+    private static readonly HashSet<string> JunkFileExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".log", ".dmp", ".mdmp", ".hdmp", ".tmp", ".etl", ".crash",
+        ".upipelinecache", ".ushaderprecache", ".dxvk-cache"
+    };
+
+    private static readonly HashSet<string> JunkDirectoryNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Logs", "Crashes", "CrashReportClient", "CrashDumps",
+        "WebCache", "ShaderCache", "D3DSCache", "PipelineCaches",
+        "GPUCache", "Code Cache", "Telemetry"
+    };
+
+    public static bool IsJunkOrCacheFile(string relativePath, string fileName)
+    {
+        var ext = Path.GetExtension(fileName);
+        if (!string.IsNullOrEmpty(ext) && JunkFileExtensions.Contains(ext))
+            return true;
+
+        var dirPart = Path.GetDirectoryName(relativePath);
+        if (!string.IsNullOrWhiteSpace(dirPart))
+        {
+            var segments = dirPart.Split(new[] { '\\', '/' }, StringSplitOptions.RemoveEmptyEntries);
+            foreach (var seg in segments)
+            {
+                if (JunkDirectoryNames.Contains(seg) || seg.EndsWith("Crashes", StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
     public static List<SaveFileInfo> ScanDirectoryFiles(string directoryPath, int maxFiles = 2000)
     {
         var result = new List<SaveFileInfo>();
@@ -499,6 +532,7 @@ public static class SaveLocationDetector
                 if (f.Length > 500 * 1024 * 1024) continue;
 
                 var relative = Path.GetRelativePath(directoryPath, f.FullName);
+                if (IsJunkOrCacheFile(relative, f.Name)) continue;
 
                 result.Add(new SaveFileInfo
                 {
