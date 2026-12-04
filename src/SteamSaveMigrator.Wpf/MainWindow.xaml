@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:SteamSaveMigrator.Wpf.ViewModels"
         mc:Ignorable="d"
-        Title="{Binding WindowTitle, FallbackValue='SteamSave Migrator v1.7.2 • Migrador, Conquistas e Conversor de Saves Steam'}"
+        Title="{Binding WindowTitle, FallbackValue='SteamSave Migrator v1.7.3 • Migrador, Conquistas e Conversor de Saves Steam'}"
         Height="760" Width="1200"
         MinHeight="560" MinWidth="800"
         WindowStartupLocation="CenterScreen"
@@ -44,7 +44,7 @@
                             <TextBlock Text="SteamSave" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" />
                             <TextBlock Text="Migrator" FontSize="20" FontWeight="Light" Foreground="{DynamicResource BrushAccent}" Margin="2,0,0,0" />
                             <Border Background="{DynamicResource BrushAccent}" CornerRadius="10" Padding="7,2" Margin="9,0,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding AppVersionDisplay, FallbackValue='v1.7.2'}" FontSize="10.5" FontWeight="Bold" Foreground="#0A0F18" />
+                                <TextBlock Text="{Binding AppVersionDisplay, FallbackValue='v1.7.3'}" FontSize="10.5" FontWeight="Bold" Foreground="#0A0F18" />
                             </Border>
                         </StackPanel>
                     </StackPanel>
@@ -576,10 +576,10 @@
                             </Grid.ColumnDefinitions>
 
                             <!-- Campo de Busca -->
-                            <Grid Grid.Column="0" Margin="0,0,10,0">
-                                <TextBox Text="{Binding NonSteamSearchText, UpdateSourceTrigger=PropertyChanged}" Padding="12,8" FontSize="13.5" />
-                                <TextBlock Text="🔍 Filtrar por jogo, AppID ou correção..." FontSize="13"
-                                           Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center" Margin="14,0,0,0" IsHitTestVisible="False">
+                            <Grid Grid.Column="0" Margin="0,0,8,0">
+                                <TextBox Text="{Binding NonSteamSearchText, UpdateSourceTrigger=PropertyChanged}" Padding="10,6" FontSize="12.5" />
+                                <TextBlock Text="🔍 Filtrar por jogo, AppID ou correção..." FontSize="12"
+                                           Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center" Margin="12,0,0,0" IsHitTestVisible="False">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Visibility" Value="Collapsed" />
@@ -596,41 +596,43 @@
                             <!-- Seletor de Correção -->
                             <ComboBox Grid.Column="1" ItemsSource="{Binding NonSteamFilterOptions}"
                                       SelectedItem="{Binding SelectedNonSteamFilter}"
-                                      Padding="10,7" FontSize="13" Margin="0,0,12,0"
+                                      Width="96" Padding="8,5" FontSize="12" Margin="0,0,8,0"
                                       ToolTip="Filtrar por grupo ou tipo de correção (CODEX, Rune, PLAZA, CPY, etc.)" />
 
                             <!-- Botões de Ação de Varredura e Seleção -->
                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                <Button Content="🔄 Escanear Correções" Style="{StaticResource ButtonSecondaryStyle}"
+                                <Button Content="🔄 Escanear" Style="{StaticResource ButtonSecondaryStyle}"
                                         Command="{Binding ScanNonSteamSavesCommand}"
-                                        Padding="14,8" Margin="0,0,8,0"
+                                        Padding="10,6" FontSize="12" Margin="0,0,6,0"
                                         ToolTip="Faz a varredura completa nas pastas conhecidas de correções para identificar novos saves" />
 
-                                <Button Content="📁 Adicionar Pasta" Style="{StaticResource ButtonSecondaryStyle}"
+                                <Button Content="📁 Pasta" Style="{StaticResource ButtonSecondaryStyle}"
                                         Command="{Binding AddCustomNonSteamFolderCommand}"
-                                        Padding="14,8" Margin="0,0,8,0"
+                                        Padding="10,6" FontSize="12" Margin="0,0,6,0"
                                         ToolTip="Adiciona uma pasta personalizada no seu computador para verificar saves" />
 
-                                <Button Content="☑️ Marcar Todos" Style="{StaticResource ButtonSecondaryStyle}"
+                                <Button Content="☑️ Todos" Style="{StaticResource ButtonSecondaryStyle}"
                                         Command="{Binding SelectAllNonSteamCommand}"
-                                        Padding="12,8" Margin="0,0,6,0" />
+                                        Padding="9,6" FontSize="12" Margin="0,0,6,0"
+                                        ToolTip="Marcar todos os jogos listados" />
 
-                                <Button Content="⬜ Desmarcar" Style="{StaticResource ButtonSecondaryStyle}"
+                                <Button Content="⬜ Nenhum" Style="{StaticResource ButtonSecondaryStyle}"
                                         Command="{Binding DeselectAllNonSteamCommand}"
-                                        Padding="12,8" Margin="0,0,8,0" />
+                                        Padding="9,6" FontSize="12" Margin="0,0,10,0"
+                                        ToolTip="Desmarcar todos os jogos listados" />
                             </StackPanel>
 
                             <!-- Ações de Backup e Nuvem -->
                             <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
-                                <CheckBox Content="☁️ Salvar na Nuvem"
+                                <CheckBox Content="☁️ Nuvem"
                                           IsChecked="{Binding AutoUploadToCloudNonSteamBackup}"
-                                          Foreground="#4FC3F7" FontWeight="SemiBold" FontSize="13" Margin="0,0,12,0"
+                                          Foreground="{DynamicResource BrushAccent}" FontWeight="SemiBold" FontSize="12" Margin="0,0,10,0"
                                           VerticalAlignment="Center"
                                           ToolTip="Envia automaticamente cópia dos backups para o Google Drive ao concluir" />
 
-                                <Button Content="💾 Fazer Backup dos Selecionados" Style="{StaticResource ButtonPrimaryStyle}"
+                                <Button Content="💾 Backup Selecionados" Style="{StaticResource ButtonPrimaryStyle}"
                                         Command="{Binding BackupSelectedNonSteamCommand}"
-                                        Padding="18,9" FontSize="13.5"
+                                        Padding="12,6" FontSize="12.5"
                                         ToolTip="Gera pacotes zip de backup compatíveis com o restaurador do SteamSaveMigrator para todos os jogos marcados" />
                             </StackPanel>
                         </Grid>
@@ -724,12 +726,12 @@
                     <!-- CONTEÚDO PRINCIPAL: TABELA DE JOGOS E DETALHES -->
                     <Grid Grid.Row="3">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="2.4*" />
+                            <ColumnDefinition Width="2.85*" />
                             <ColumnDefinition Width="1*" />
                         </Grid.ColumnDefinitions>
 
                         <!-- Tabela de Jogos Non-Steam -->
-                        <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Padding="0" Margin="0,0,12,0">
+                        <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Padding="0" Margin="0,0,10,0">
                             <DataGrid ItemsSource="{Binding FilteredNonSteamGames}"
                                       SelectedItem="{Binding SelectedNonSteamGame}"
                                       AutoGenerateColumns="False"
@@ -744,59 +746,59 @@
                                       AlternatingRowBackground="{DynamicResource BrushSurfaceLight}">
                                 <DataGrid.Columns>
                                     <!-- Checkbox Seleção em Lote -->
-                                    <DataGridCheckBoxColumn Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" Width="50">
+                                    <DataGridCheckBoxColumn Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" Width="Auto" MinWidth="38">
                                         <DataGridCheckBoxColumn.HeaderTemplate>
                                             <DataTemplate>
-                                                <TextBlock Text="Sel." FontWeight="Bold" FontSize="13" Foreground="{DynamicResource BrushTextPrimary}" />
+                                                <TextBlock Text="Sel." FontWeight="Bold" FontSize="12" Foreground="{DynamicResource BrushTextPrimary}" />
                                             </DataTemplate>
                                         </DataGridCheckBoxColumn.HeaderTemplate>
                                     </DataGridCheckBoxColumn>
 
                                     <!-- Correção / Grupo -->
-                                    <DataGridTemplateColumn Header="Correção" Width="105" IsReadOnly="True">
+                                    <DataGridTemplateColumn Header="Correção" Width="Auto" MinWidth="72" IsReadOnly="True">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <Border Background="{DynamicResource BrushSurfaceLight}" BorderBrush="{DynamicResource BrushBorderAccent}" BorderThickness="1" CornerRadius="4" Padding="6,3" HorizontalAlignment="Left" Margin="4,2">
-                                                    <TextBlock Text="{Binding CrackSource}" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource BrushAccent}" />
+                                                <Border Background="{DynamicResource BrushSurfaceLight}" BorderBrush="{DynamicResource BrushBorderAccent}" BorderThickness="1" CornerRadius="4" Padding="5,2" HorizontalAlignment="Left" Margin="2,2">
+                                                    <TextBlock Text="{Binding CrackSource}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource BrushAccent}" />
                                                 </Border>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
 
                                     <!-- AppID -->
-                                    <DataGridTextColumn Header="AppID" Binding="{Binding AppIdDisplay}" IsReadOnly="True" Width="85" />
+                                    <DataGridTextColumn Header="AppID" Binding="{Binding AppIdDisplay}" IsReadOnly="True" Width="Auto" MinWidth="68" />
 
                                     <!-- Nome do Jogo -->
-                                    <DataGridTextColumn Header="Nome do Jogo" Binding="{Binding GameName}" IsReadOnly="False" Width="2*" FontWeight="Bold" />
+                                    <DataGridTextColumn Header="Nome do Jogo" Binding="{Binding GameName}" IsReadOnly="False" Width="*" MinWidth="120" FontWeight="Bold" />
 
                                     <!-- Quantidade de Arquivos -->
-                                    <DataGridTextColumn Header="Arquivos" Binding="{Binding FileCount, StringFormat='{}{0} arq.'}" IsReadOnly="True" Width="85" />
+                                    <DataGridTextColumn Header="Arq." Binding="{Binding FileCount, StringFormat='{}{0} arq.'}" IsReadOnly="True" Width="Auto" MinWidth="56" />
 
                                     <!-- Tamanho Total -->
-                                    <DataGridTextColumn Header="Tamanho" Binding="{Binding SizeFormatted}" IsReadOnly="True" Width="95" FontWeight="SemiBold" />
+                                    <DataGridTextColumn Header="Tamanho" Binding="{Binding SizeFormatted}" IsReadOnly="True" Width="Auto" MinWidth="68" FontWeight="SemiBold" />
 
                                     <!-- Última Modificação -->
-                                    <DataGridTextColumn Header="Modificado" Binding="{Binding LastModifiedDisplay}" IsReadOnly="True" Width="125" />
+                                    <DataGridTextColumn Header="Modificado" Binding="{Binding LastModifiedDisplay}" IsReadOnly="True" Width="Auto" MinWidth="112" />
 
                                     <!-- Ações por Linha -->
-                                    <DataGridTemplateColumn Header="Ações" Width="240" IsReadOnly="True">
+                                    <DataGridTemplateColumn Header="Ações" Width="Auto" MinWidth="178" IsReadOnly="True">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <StackPanel Orientation="Horizontal" Margin="4,2">
+                                                <StackPanel Orientation="Horizontal" Margin="2,2">
                                                     <Button Content="💾 Backup" Style="{StaticResource ButtonPrimaryStyle}"
                                                             Command="{Binding DataContext.BackupSingleNonSteamCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                                             CommandParameter="{Binding}"
-                                                            Padding="8,4" FontSize="11.5" Margin="0,0,6,0"
+                                                            Padding="6,3" FontSize="11" Margin="0,0,4,0"
                                                             ToolTip="Fazer backup individual deste jogo" />
                                                     <Button Content="☁️ Nuvem" Style="{StaticResource ButtonSecondaryStyle}"
                                                             Command="{Binding DataContext.UploadNonSteamGameToCloudCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                                             CommandParameter="{Binding}"
-                                                            Padding="8,4" FontSize="11.5" Margin="0,0,6,0"
+                                                            Padding="6,3" FontSize="11" Margin="0,0,4,0"
                                                             ToolTip="Fazer backup e enviar para o Google Drive imediatamente" />
-                                                    <Button Content="📂 Pasta" Style="{StaticResource ButtonSecondaryStyle}"
+                                                    <Button Content="📂" Style="{StaticResource ButtonSecondaryStyle}"
                                                             Command="{Binding DataContext.OpenNonSteamFolderCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                                             CommandParameter="{Binding SavePath}"
-                                                            Padding="8,4" FontSize="11.5"
+                                                            Padding="6,3" FontSize="11"
                                                             ToolTip="Abrir a pasta do save no Windows Explorer" />
                                                 </StackPanel>
                                             </DataTemplate>
