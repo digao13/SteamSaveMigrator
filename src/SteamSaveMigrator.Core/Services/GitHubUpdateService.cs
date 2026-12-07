@@ -90,6 +90,15 @@ public class GitHubUpdateService
         return cleaned.Trim();
     }
 
+    private sealed class GitHubUpdateCacheEntry
+    {
+        public string ETag { get; set; } = string.Empty;
+        public GitHubReleaseInfo? Release { get; set; }
+        public DateTimeOffset CachedAtUtc { get; set; }
+    }
+
+    private GitHubUpdateCacheEntry? _cachedEntry;
+
     /// <summary>
     /// Compara duas versões semânticas e retorna true se <paramref name="latestVersion"/> for mais recente que <paramref name="currentVersion"/>.
     /// </summary>
@@ -122,7 +131,24 @@ public class GitHubUpdateService
         try
         {
             var url = $"https://api.github.com/repos/{_owner}/{_repo}/releases/latest";
-            using var response = await _httpClient.GetAsync(url, cancellationToken);
+            var cached = _cachedEntry ?? LoadCache();
+
+            using var request = new HttpRequestMessage(HttpMethod.Get, url);
+            if (!string.IsNullOrWhiteSpace(cached?.ETag))
+            {
+                request.Headers.TryAddWithoutValidation("If-None-Match", cached.ETag);
+            }
+
+            using var response = await _httpClient.SendAsync(request, cancellationToken);
+
+            if (response.StatusCode == System.Net.HttpStatusCode.NotModified && cached?.Release != null)
+            {
+                var isNewerFromCache = IsNewerVersion(currentVersion, cached.Release.Version);
+                result.Success = true;
+                result.IsUpdateAvailable = isNewerFromCache;
+                result.LatestRelease = CloneReleaseWithIsNewer(cached.Release, isNewerFromCache);
+                return result;
+            }
 
             if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
             {
@@ -132,8 +158,26 @@ public class GitHubUpdateService
                 return result;
             }
 
-            if (response.StatusCode == System.Net.HttpStatusCode.Forbidden)
+            if (response.StatusCode == System.Net.HttpStatusCode.Forbidden || response.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
             {
+                var fallbackResult = await TryCheckViaWebRedirectAsync(currentVersion, cancellationToken);
+                if (fallbackResult != null)
+                {
+                    return fallbackResult;
+                }
+
+                if (cached?.Release != null)
+                {
+                    var cachedIsNewer = IsNewerVersion(currentVersion, cached.Release.Version);
+                    return new UpdateCheckResult
+                    {
+                        Success = true,
+                        CurrentVersion = result.CurrentVersion,
+                        IsUpdateAvailable = cachedIsNewer,
+                        LatestRelease = CloneReleaseWithIsNewer(cached.Release, cachedIsNewer)
+                    };
+                }
+
                 result.Success = false;
                 result.ErrorMessage = "Limite de requisições da API do GitHub atingido. Tente novamente em alguns minutos.";
                 return result;
@@ -204,6 +248,17 @@ public class GitHubUpdateService
                 PublishedAt = publishedAt,
                 IsNewer = isNewer
             };
+
+            var etag = response.Headers.ETag?.Tag ?? (response.Headers.TryGetValues("ETag", out var vals) ? vals.FirstOrDefault() : null);
+            var newCache = new GitHubUpdateCacheEntry
+            {
+                ETag = etag ?? string.Empty,
+                Release = result.LatestRelease,
+                CachedAtUtc = DateTimeOffset.UtcNow
+            };
+
+            _cachedEntry = newCache;
+            SaveCache(newCache);
         }
         catch (TaskCanceledException)
         {
@@ -217,6 +272,129 @@ public class GitHubUpdateService
         }
 
         return result;
+    }
+
+    private async Task<UpdateCheckResult?> TryCheckViaWebRedirectAsync(string currentVersion, CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Get, $"https://github.com/{_owner}/{_repo}/releases/latest");
+            using var resp = await _httpClient.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+
+            var finalPath = resp.RequestMessage?.RequestUri?.AbsolutePath ?? string.Empty;
+            const string marker = "/releases/tag/";
+            var idx = finalPath.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+            if (idx < 0)
+            {
+                return null;
+            }
+
+            var tagName = finalPath.Substring(idx + marker.Length).Trim('/');
+            if (string.IsNullOrWhiteSpace(tagName) || string.Equals(tagName, "latest", StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+
+            var latestVersion = NormalizeVersionString(tagName);
+            var isNewer = IsNewerVersion(currentVersion, latestVersion);
+
+            return new UpdateCheckResult
+            {
+                Success = true,
+                CurrentVersion = NormalizeVersionString(currentVersion),
+                IsUpdateAvailable = isNewer,
+                LatestRelease = new GitHubReleaseInfo
+                {
+                    TagName = tagName,
+                    Version = latestVersion,
+                    Title = $"Versão {latestVersion}",
+                    HtmlUrl = $"https://github.com/{_owner}/{_repo}/releases/tag/{tagName}",
+                    SetupFileName = $"SteamSaveMigrator_{tagName}_Setup.exe",
+                    SetupDownloadUrl = $"https://github.com/{_owner}/{_repo}/releases/download/{tagName}/SteamSaveMigrator_{tagName}_Setup.exe",
+                    PortableDownloadUrl = $"https://github.com/{_owner}/{_repo}/releases/download/{tagName}/SteamSaveMigrator_{tagName}_Portable.zip",
+                    ReleaseNotes = "Consulte as notas da versão na página oficial do GitHub.",
+                    IsNewer = isNewer
+                }
+            };
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static GitHubReleaseInfo CloneReleaseWithIsNewer(GitHubReleaseInfo source, bool isNewer)
+    {
+        return new GitHubReleaseInfo
+        {
+            TagName = source.TagName,
+            Version = source.Version,
+            Title = source.Title,
+            ReleaseNotes = source.ReleaseNotes,
+            HtmlUrl = source.HtmlUrl,
+            SetupDownloadUrl = source.SetupDownloadUrl,
+            SetupFileName = source.SetupFileName,
+            SetupFileSize = source.SetupFileSize,
+            PortableDownloadUrl = source.PortableDownloadUrl,
+            PublishedAt = source.PublishedAt,
+            IsNewer = isNewer
+        };
+    }
+
+    private static string GetCacheFilePath()
+    {
+        return Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "SteamSaveMigrator",
+            "github_update_cache.json");
+    }
+
+    private GitHubUpdateCacheEntry? LoadCache()
+    {
+        try
+        {
+            var path = GetCacheFilePath();
+            if (!File.Exists(path))
+            {
+                return null;
+            }
+
+            var json = File.ReadAllText(path);
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                return null;
+            }
+
+            return System.Text.Json.JsonSerializer.Deserialize<GitHubUpdateCacheEntry>(json);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private void SaveCache(GitHubUpdateCacheEntry entry)
+    {
+        try
+        {
+            var path = GetCacheFilePath();
+            var dir = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+            {
+                Directory.CreateDirectory(dir);
+            }
+
+            var json = System.Text.Json.JsonSerializer.Serialize(entry, new System.Text.Json.JsonSerializerOptions
+            {
+                WriteIndented = true
+            });
+
+            File.WriteAllText(path, json);
+        }
+        catch
+        {
+            // Cache opcional: falhas são ignoradas silenciosamente.
+        }
     }
 
     /// <summary>
