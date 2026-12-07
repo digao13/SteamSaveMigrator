@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel;
+using System.Linq;
 using System.Windows;
 using SteamSaveMigrator.Wpf.Services;
 using SteamSaveMigrator.Wpf.ViewModels;
@@ -166,5 +167,21 @@ public partial class MainWindow : Window
         _isExplicitExit = true;
         _trayService.Dispose();
         System.Windows.Application.Current.Shutdown();
+    }
+
+    private void LocalBackupsGrid_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && sender is System.Windows.Controls.DataGrid grid)
+        {
+            vm.UpdateSelectedLocalBackups(grid.SelectedItems.OfType<SteamSaveMigrator.Core.Models.LocalBackupInfo>());
+        }
+    }
+
+    private void CloudBackupsGrid_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && sender is System.Windows.Controls.DataGrid grid)
+        {
+            vm.UpdateSelectedCloudBackups(grid.SelectedItems.OfType<SteamSaveMigrator.Core.Models.CloudBackupInfo>());
+        }
     }
 }

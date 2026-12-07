@@ -989,7 +989,7 @@
                                             ToolTip="Selecionar múltiplos arquivos .zip para restaurar em lote" />
                                     <Button Content="🗑️ Excluir" Style="{StaticResource ButtonSecondaryStyle}"
                                             Command="{Binding DeleteSelectedLocalBackupCommand}" Margin="0,0,0,4" Padding="9,5" FontSize="12"
-                                            ToolTip="Exclui o backup local selecionado do disco" />
+                                            ToolTip="Exclui o(s) backup(s) local(is) selecionado(s) do disco" />
                                 </WrapPanel>
 
                                 <!-- Barra de Busca em Tempo Real no Histórico Local -->
@@ -1028,6 +1028,8 @@
                                 <Border Grid.Row="3" Background="{DynamicResource BrushSurfaceLight}" CornerRadius="6" Padding="0">
                                     <DataGrid ItemsSource="{Binding FilteredLocalBackups}"
                                               SelectedItem="{Binding SelectedLocalBackup}"
+                                              SelectionMode="Extended"
+                                              SelectionChanged="LocalBackupsGrid_SelectionChanged"
                                               AutoGenerateColumns="False"
                                               IsReadOnly="True"
                                               HeadersVisibility="Column"
@@ -1444,7 +1446,7 @@
                                                 ToolTip="Baixa o backup do Google Drive e restaura com conversão inteligente para os perfis selecionados" />
                                         <Button Content="🗑️ Excluir" Style="{StaticResource ButtonSecondaryStyle}"
                                                 Command="{Binding DeleteSelectedCloudBackupCommand}" Margin="0,0,8,0" Padding="12,8" FontSize="13"
-                                                ToolTip="Exclui o backup selecionado do Google Drive" />
+                                                ToolTip="Exclui o(s) backup(s) selecionado(s) do Google Drive" />
                                         <Button Content="🔄 Atualizar" Style="{StaticResource ButtonSecondaryStyle}"
                                                 Command="{Binding RefreshCloudBackupsCommand}" Padding="12,8" FontSize="13" ToolTip="Atualizar lista de backups na nuvem" />
                                     </StackPanel>
@@ -1486,6 +1488,8 @@
                                 <Border Grid.Row="2" Background="{DynamicResource BrushSurfaceLight}" CornerRadius="6" Padding="0">
                                     <DataGrid ItemsSource="{Binding FilteredCloudBackups}"
                                               SelectedItem="{Binding SelectedCloudBackup}"
+                                              SelectionMode="Extended"
+                                              SelectionChanged="CloudBackupsGrid_SelectionChanged"
                                               AutoGenerateColumns="False"
                                               IsReadOnly="True"
                                               HeadersVisibility="Column"

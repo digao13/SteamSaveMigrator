@@ -100,6 +100,7 @@ public partial class MainViewModel : ViewModelBase
     private ICollectionView? _filteredLocalBackups;
     private string _localSearchText = string.Empty;
     private LocalBackupInfo? _selectedLocalBackup;
+    private List<LocalBackupInfo> _selectedLocalBackups = new();
     private bool _isLocalBackupsLoading;
 
     // Conquistas (Achievements)
@@ -120,6 +121,7 @@ public partial class MainViewModel : ViewModelBase
     private ICollectionView? _filteredCloudBackups;
     private string _cloudSearchText = string.Empty;
     private CloudBackupInfo? _selectedCloudBackup;
+    private List<CloudBackupInfo> _selectedCloudBackups = new();
     private bool _isCloudLoading;
     private bool _isCloudRestoring;
     private double _cloudRestoreProgress;
@@ -214,7 +216,7 @@ public partial class MainViewModel : ViewModelBase
         // Comandos de Restauração Automática & Backups Locais (Inteligente e Equiparado à Nuvem)
         RefreshLocalBackupsCommand = new RelayCommand(async () => await LoadLocalBackupsAsync(), () => !IsLocalBackupsLoading);
         ClearLocalSearchCommand = new RelayCommand(() => LocalSearchText = string.Empty);
-        DeleteSelectedLocalBackupCommand = new RelayCommand(async () => await DeleteSelectedLocalBackupAsync(), () => SelectedLocalBackup != null && !IsLocalBackupsLoading);
+        DeleteSelectedLocalBackupCommand = new RelayCommand(async () => await DeleteSelectedLocalBackupAsync(), () => (_selectedLocalBackups.Count > 0 || SelectedLocalBackup != null) && !IsLocalBackupsLoading);
         UploadLocalBackupToCloudCommand = new RelayCommand(async item => await UploadLocalBackupToCloudAsync(item as LocalBackupInfo ?? SelectedLocalBackup), _ => IsGoogleDriveConnected && !IsLocalBackupsLoading);
         BrowseRestoreZipCommand = new RelayCommand(async () => await BrowseRestoreZipAsync());
         BrowseMultipleRestoreZipsCommand = new RelayCommand(async () => await BrowseMultipleRestoreZipsAsync());
@@ -247,7 +249,7 @@ public partial class MainViewModel : ViewModelBase
         ReconnectGoogleDriveCommand = new RelayCommand(async () => await ReconnectGoogleDriveAsync(), () => !IsBusy);
         RefreshCloudBackupsCommand = new RelayCommand(async () => await LoadCloudBackupsAsync(), () => IsGoogleDriveConnected && !IsCloudLoading);
         RestoreSelectedCloudBackupCommand = new RelayCommand(async () => await RestoreSelectedCloudBackupAsync(), () => SelectedCloudBackup != null && !IsCloudRestoring);
-        DeleteSelectedCloudBackupCommand = new RelayCommand(async () => await DeleteSelectedCloudBackupAsync(), () => SelectedCloudBackup != null && !IsCloudLoading);
+        DeleteSelectedCloudBackupCommand = new RelayCommand(async () => await DeleteSelectedCloudBackupAsync(), () => (_selectedCloudBackups.Count > 0 || SelectedCloudBackup != null) && !IsCloudLoading);
         ClearCloudSearchCommand = new RelayCommand(() => CloudSearchText = string.Empty);
         ToggleConfiguringCredentialsCommand = new RelayCommand(() => IsConfiguringCredentials = !IsConfiguringCredentials);
         ImportCredentialsJsonCommand = new RelayCommand(ImportCredentialsJson);
@@ -1965,6 +1967,22 @@ public partial class MainViewModel : ViewModelBase
         set => SetProperty(ref _selectedCloudBackup, value);
     }
 
+    public IReadOnlyList<LocalBackupInfo> SelectedLocalBackups => _selectedLocalBackups;
+    public IReadOnlyList<CloudBackupInfo> SelectedCloudBackups => _selectedCloudBackups;
+    public Func<string, string, bool>? ConfirmDeletionDialog { get; set; }
+
+    public void UpdateSelectedLocalBackups(IEnumerable<LocalBackupInfo> items)
+    {
+        _selectedLocalBackups = items?.Where(x => x != null).Distinct().ToList() ?? new List<LocalBackupInfo>();
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    public void UpdateSelectedCloudBackups(IEnumerable<CloudBackupInfo> items)
+    {
+        _selectedCloudBackups = items?.Where(x => x != null).Distinct().ToList() ?? new List<CloudBackupInfo>();
+        CommandManager.InvalidateRequerySuggested();
+    }
+
     public bool IsCloudLoading
     {
         get => _isCloudLoading;
@@ -2553,27 +2571,92 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
+    private bool ConfirmBackupDeletion(IReadOnlyList<string> gameNames, string locationLabel)
+    {
+        if (gameNames.Count == 0) return false;
+
+        string title = gameNames.Count == 1 ? "Confirmar Exclusão" : "Confirmar Exclusão em Lote";
+        string message;
+        if (gameNames.Count == 1)
+        {
+            message = $"Tem certeza que deseja excluir permanentemente o backup {locationLabel} de '{gameNames[0]}'?\n\nEsta ação não pode ser desfeita.";
+        }
+        else
+        {
+            var preview = gameNames.Take(8).Select(n => $"• {n}").ToList();
+            if (gameNames.Count > 8)
+            {
+                preview.Add($"... e mais {gameNames.Count - 8} item(ns)");
+            }
+            message = $"Tem certeza que deseja excluir permanentemente os {gameNames.Count} backups {locationLabel} selecionados?\n\n{string.Join("\n", preview)}\n\nEsta ação não pode ser desfeita.";
+        }
+
+        if (ConfirmDeletionDialog != null)
+        {
+            return ConfirmDeletionDialog(title, message);
+        }
+
+        return System.Windows.MessageBox.Show(
+            message,
+            title,
+            System.Windows.MessageBoxButton.YesNo,
+            System.Windows.MessageBoxImage.Warning,
+            System.Windows.MessageBoxResult.No) == System.Windows.MessageBoxResult.Yes;
+    }
+
     public async Task DeleteSelectedCloudBackupAsync()
     {
-        if (SelectedCloudBackup == null) return;
+        var targets = _selectedCloudBackups.Where(x => x != null).Distinct().ToList();
+        if (targets.Count == 0 && SelectedCloudBackup != null)
+        {
+            targets.Add(SelectedCloudBackup);
+        }
+        if (targets.Count == 0) return;
 
-        var toDelete = SelectedCloudBackup;
+        if (!ConfirmBackupDeletion(targets.Select(t => t.GameName).ToList(), "na nuvem")) return;
+
         IsCloudLoading = true;
-        StatusMessage = $"Excluindo backup de '{toDelete.GameName}' da nuvem...";
+        StatusMessage = targets.Count == 1 ? $"Excluindo backup de '{targets[0].GameName}' da nuvem..." : $"Excluindo {targets.Count} backups da nuvem...";
+
+        var errors = new List<string>();
+        int deletedCount = 0;
 
         try
         {
-            await _engine.GoogleDrive.DeleteBackupAsync(toDelete.FileId);
-            CloudBackups.Remove(toDelete);
-            SelectedCloudBackup = null;
-            StatusMessage = "Backup excluído da nuvem com sucesso.";
-        }
-        catch (Exception ex)
-        {
-            StatusMessage = $"Falha ao excluir backup da nuvem: {ex.Message}";
+            foreach (var item in targets)
+            {
+                try
+                {
+                    await _engine.GoogleDrive.DeleteBackupAsync(item.FileId);
+                    CloudBackups.Remove(item);
+                    deletedCount++;
+                }
+                catch (Exception ex)
+                {
+                    errors.Add($"{item.GameName}: {ex.Message}");
+                }
+            }
         }
         finally
         {
+            _selectedCloudBackups.Clear();
+            SelectedCloudBackup = null;
+            OnPropertyChanged(nameof(FilteredCloudBackupsCount));
+            CommandManager.InvalidateRequerySuggested();
+
+            if (errors.Count == 0 && deletedCount == 1)
+            {
+                StatusMessage = "Backup excluído da nuvem com sucesso.";
+            }
+            else if (errors.Count == 0 && deletedCount > 1)
+            {
+                StatusMessage = $"{deletedCount} backups excluídos da nuvem com sucesso.";
+            }
+            else if (errors.Count > 0)
+            {
+                StatusMessage = $"Excluídos {deletedCount} de {targets.Count} backup(s) da nuvem. Falhas: {string.Join("; ", errors)}";
+            }
+
             IsCloudLoading = false;
         }
     }
@@ -2820,22 +2903,52 @@ public partial class MainViewModel : ViewModelBase
 
     public async Task DeleteSelectedLocalBackupAsync()
     {
-        if (SelectedLocalBackup == null) return;
-        var toDelete = SelectedLocalBackup;
-        try
+        var targets = _selectedLocalBackups.Where(x => x != null).Distinct().ToList();
+        if (targets.Count == 0 && SelectedLocalBackup != null)
         {
-            if (File.Exists(toDelete.FilePath))
-            {
-                File.Delete(toDelete.FilePath);
-            }
-            LocalBackups.Remove(toDelete);
-            SelectedLocalBackup = LocalBackups.FirstOrDefault();
-            StatusMessage = $"Backup local de '{toDelete.GameName}' excluído com sucesso.";
-            OnPropertyChanged(nameof(FilteredLocalBackupsCount));
+            targets = new List<LocalBackupInfo> { SelectedLocalBackup };
         }
-        catch (Exception ex)
+
+        if (targets.Count == 0) return;
+
+        if (!ConfirmBackupDeletion(targets.Select(t => t.GameName).ToList(), "local")) return;
+
+        var deletedCount = 0;
+        var errors = new List<string>();
+
+        foreach (var item in targets)
         {
-            StatusMessage = $"Falha ao excluir backup local: {ex.Message}";
+            try
+            {
+                if (File.Exists(item.FilePath))
+                {
+                    File.Delete(item.FilePath);
+                }
+                LocalBackups.Remove(item);
+                deletedCount++;
+            }
+            catch (Exception ex)
+            {
+                errors.Add($"{item.GameName}: {ex.Message}");
+            }
+        }
+
+        _selectedLocalBackups.Clear();
+        SelectedLocalBackup = LocalBackups.FirstOrDefault();
+        OnPropertyChanged(nameof(FilteredLocalBackupsCount));
+        CommandManager.InvalidateRequerySuggested();
+
+        if (errors.Count == 0 && deletedCount == 1)
+        {
+            StatusMessage = $"Backup local de '{targets[0].GameName}' excluído com sucesso.";
+        }
+        else if (errors.Count == 0 && deletedCount > 1)
+        {
+            StatusMessage = $"{deletedCount} backups locais excluídos com sucesso.";
+        }
+        else if (errors.Count > 0)
+        {
+            StatusMessage = $"Excluídos {deletedCount} de {targets.Count} backup(s) local(is). Falhas: {string.Join("; ", errors)}";
         }
     }
 
