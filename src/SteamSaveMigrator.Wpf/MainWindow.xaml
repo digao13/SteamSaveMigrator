@@ -911,14 +911,23 @@
                                     </Border>
                                 </Grid>
 
-                                <!-- Botão de Ação do Jogo Selecionado -->
-                                <Button Grid.Row="3" Content="💾 Fazer Backup Deste Jogo"
-                                        Style="{StaticResource ButtonPrimaryStyle}"
-                                        Command="{Binding BackupSingleNonSteamCommand}"
-                                        CommandParameter="{Binding SelectedNonSteamGame}"
-                                        Padding="14,10" FontSize="13.5" HorizontalAlignment="Stretch"
-                                        IsEnabled="{Binding SelectedNonSteamGame, Converter={StaticResource NullToVisConverter}}"
-                                        ToolTip="Fazer backup individual dos arquivos deste jogo" />
+                                <!-- Botões de Ação do Jogo Selecionado -->
+                                <StackPanel Grid.Row="3">
+                                    <Button Content="💾 Fazer Backup Deste Jogo"
+                                            Style="{StaticResource ButtonPrimaryStyle}"
+                                            Command="{Binding BackupSingleNonSteamCommand}"
+                                            CommandParameter="{Binding SelectedNonSteamGame}"
+                                            Padding="14,10" FontSize="13.5" HorizontalAlignment="Stretch"
+                                            IsEnabled="{Binding SelectedNonSteamGame, Converter={StaticResource NullToVisConverter}}"
+                                            ToolTip="Fazer backup individual dos arquivos deste jogo" />
+                                    <Button Content="🔄 Converter para Outro Scene"
+                                            Style="{StaticResource ButtonSecondaryStyle}"
+                                            Command="{Binding OpenSceneConverterCommand}"
+                                            CommandParameter="{Binding SelectedNonSteamGame}"
+                                            Padding="14,9" FontSize="13" HorizontalAlignment="Stretch"
+                                            Margin="0,8,0,0"
+                                            ToolTip="Converter este save para outro formato de scene/emulador (CODEX, RUNE, ARTIFACT, Goldberg, etc.)" />
+                                </StackPanel>
                             </Grid>
                         </Border>
                     </Grid>

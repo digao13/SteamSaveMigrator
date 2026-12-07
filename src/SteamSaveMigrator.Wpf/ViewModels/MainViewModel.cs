@@ -234,6 +234,7 @@ public partial class MainViewModel : ViewModelBase
         OpenNonSteamFolderCommand = new RelayCommand(folder => OpenFolderInExplorer(folder as string));
         ClearNonSteamSearchCommand = new RelayCommand(() => NonSteamSearchText = string.Empty);
         ToggleMonitoredLocationsCommand = new RelayCommand(() => ShowMonitoredLocations = !ShowMonitoredLocations);
+        OpenSceneConverterCommand = new RelayCommand(async save => await OpenSceneConverterAsync(save as NonSteamGameSave ?? SelectedNonSteamGame), _ => SelectedNonSteamGame != null && !IsNonSteamBackingUp);
 
         _filteredNonSteamGames = CollectionViewSource.GetDefaultView(_nonSteamGames);
         _filteredNonSteamGames.Filter = FilterNonSteamGameItem;
@@ -1752,6 +1753,7 @@ public partial class MainViewModel : ViewModelBase
     public ICommand OpenNonSteamFolderCommand { get; }
     public ICommand ClearNonSteamSearchCommand { get; }
     public ICommand ToggleMonitoredLocationsCommand { get; }
+    public ICommand OpenSceneConverterCommand { get; }
 
     // ==========================================
     // PROPRIEDADES PÚBLICAS: GOOGLE DRIVE & MONITOR
@@ -3340,6 +3342,22 @@ public partial class MainViewModel : ViewModelBase
         finally
         {
             IsNonSteamBackingUp = false;
+        }
+    }
+
+    public async Task OpenSceneConverterAsync(NonSteamGameSave? save)
+    {
+        if (save == null) return;
+
+        var window = new SceneConverterWindow(save)
+        {
+            Owner = System.Windows.Application.Current.MainWindow
+        };
+        window.ShowDialog();
+
+        if (window.ConversionSucceeded)
+        {
+            await ScanNonSteamSavesAsync();
         }
     }
 

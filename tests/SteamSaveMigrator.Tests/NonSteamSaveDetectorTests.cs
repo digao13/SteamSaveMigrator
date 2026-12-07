@@ -51,6 +51,11 @@ public class NonSteamSaveDetectorTests : IDisposable
         Assert.Contains("HOODLUM", sources);
         Assert.Contains("Voices38", sources);
         Assert.Contains("Goldberg", sources);
+        Assert.Contains("ARTIFACT", sources);
+        Assert.Contains("GSE Saves", sources);
+        Assert.Contains("TENOKE", sources);
+        Assert.Contains("Razor1911", sources);
+        Assert.Contains("OnlineFix", sources);
     }
 
     [Fact]

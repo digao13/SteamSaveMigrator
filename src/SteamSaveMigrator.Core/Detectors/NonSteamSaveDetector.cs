@@ -141,7 +141,47 @@ public static class NonSteamSaveDetector
         AddIfPossible(Path.Combine(folders.AppDataRoaming, "SmartSteamEmu"), "SmartSteamEmu", "Saves SmartSteamEmu");
 
         // =========================================================================
-        // 12. Varreduras dinâmicas em pastas genéricas Steam (ex: C:\Users\Public\Documents\Steam\*)
+        // 12. ARTIFACT
+        // =========================================================================
+        AddIfPossible(Path.Combine(commonDocs, "Steam", "ARTIFACT"), "ARTIFACT", "Saves ARTIFACT (Público Steam)");
+        AddIfPossible(Path.Combine(commonDocs, "ARTIFACT"), "ARTIFACT", "Saves ARTIFACT (Documentos Públicos)");
+        AddIfPossible(Path.Combine(folders.AppDataRoaming, "Steam", "ARTIFACT"), "ARTIFACT", "Saves ARTIFACT (Roaming Steam)");
+        AddIfPossible(Path.Combine(folders.AppDataRoaming, "ARTIFACT"), "ARTIFACT", "Saves ARTIFACT (Roaming)");
+        AddIfPossible(Path.Combine(folders.AppDataRoaming, "ArtifactSave"), "ARTIFACT", "Saves ARTIFACT (ArtifactSave Roaming)");
+        AddIfPossible(Path.Combine(folders.AppDataLocal, "Steam", "ARTIFACT"), "ARTIFACT", "Saves ARTIFACT (Local Steam)");
+        AddIfPossible(Path.Combine(folders.AppDataLocal, "ARTIFACT"), "ARTIFACT", "Saves ARTIFACT (Local)");
+        AddIfPossible(Path.Combine(folders.AppDataLocal, "ArtifactSave"), "ARTIFACT", "Saves ARTIFACT (ArtifactSave Local)");
+        AddIfPossible(Path.Combine(folders.Documents, "ARTIFACT"), "ARTIFACT", "Saves ARTIFACT (Documentos)");
+        AddIfPossible(Path.Combine(folders.Documents, "ArtifactSave"), "ARTIFACT", "Saves ARTIFACT (ArtifactSave Documentos)");
+        AddIfPossible(Path.Combine(commonAppData, "Steam", "ARTIFACT"), "ARTIFACT", "Saves ARTIFACT (ProgramData Steam)");
+        AddIfPossible(Path.Combine(commonAppData, "ARTIFACT"), "ARTIFACT", "Saves ARTIFACT (ProgramData)");
+
+        // =========================================================================
+        // 13. GSE Saves (Goldberg Fork)
+        // =========================================================================
+        AddIfPossible(Path.Combine(folders.AppDataRoaming, "GSE Saves"), "GSE Saves", "Saves Goldberg Fork (GSE Saves)");
+
+        // =========================================================================
+        // 14. TENOKE
+        // =========================================================================
+        AddIfPossible(Path.Combine(folders.AppDataRoaming, "TENOKE"), "TENOKE", "Saves TENOKE (Roaming)");
+        AddIfPossible(Path.Combine(folders.AppDataLocal, "TENOKE"), "TENOKE", "Saves TENOKE (Local)");
+
+        // =========================================================================
+        // 15. Razor1911 (.1911)
+        // =========================================================================
+        AddIfPossible(Path.Combine(folders.AppDataRoaming, ".1911"), "Razor1911", "Saves Razor1911 (.1911)");
+        AddIfPossible(Path.Combine(folders.AppDataRoaming, "RAZOR1911"), "Razor1911", "Saves Razor1911 (Roaming)");
+        AddIfPossible(Path.Combine(folders.AppDataLocal, "RAZOR1911"), "Razor1911", "Saves Razor1911 (Local)");
+
+        // =========================================================================
+        // 16. OnlineFix
+        // =========================================================================
+        AddIfPossible(Path.Combine(commonDocs, "OnlineFix"), "OnlineFix", "Saves OnlineFix (Público)");
+        AddIfPossible(Path.Combine(folders.AppDataRoaming, "OnlineFix"), "OnlineFix", "Saves OnlineFix (Roaming)");
+
+        // =========================================================================
+        // 17. Varreduras dinâmicas em pastas genéricas Steam (ex: C:\Users\Public\Documents\Steam\*)
         // =========================================================================
         TryAddDynamicSteamSubfolders(Path.Combine(commonDocs, "Steam"), "Público", list);
         TryAddDynamicSteamSubfolders(Path.Combine(folders.AppDataRoaming, "Steam"), "Roaming", list);
@@ -222,6 +262,11 @@ public static class NonSteamSaveDetector
                         else if (dirName.Contains("EMPRESS", StringComparison.OrdinalIgnoreCase)) detectedCrack = "EMPRESS";
                         else if (dirName.Contains("Fairlight", StringComparison.OrdinalIgnoreCase) || dirName.Contains("FLT", StringComparison.OrdinalIgnoreCase)) detectedCrack = "Fairlight";
                         else if (dirName.Contains("SKIDROW", StringComparison.OrdinalIgnoreCase)) detectedCrack = "SKIDROW";
+                        else if (dirName.Contains("ARTIFACT", StringComparison.OrdinalIgnoreCase) || dirName.Contains("ArtifactSave", StringComparison.OrdinalIgnoreCase)) detectedCrack = "ARTIFACT";
+                        else if (dirName.Contains("GSE Saves", StringComparison.OrdinalIgnoreCase)) detectedCrack = "GSE Saves";
+                        else if (dirName.Contains("TENOKE", StringComparison.OrdinalIgnoreCase)) detectedCrack = "TENOKE";
+                        else if (dirName.Contains("RAZOR1911", StringComparison.OrdinalIgnoreCase) || dirName.Contains(".1911", StringComparison.OrdinalIgnoreCase)) detectedCrack = "Razor1911";
+                        else if (dirName.Contains("OnlineFix", StringComparison.OrdinalIgnoreCase)) detectedCrack = "OnlineFix";
 
                         targetLocations.Add(new NonSteamSearchLocation(fullCustom, detectedCrack, $"Pasta Personalizada ({dirName})"));
                     }

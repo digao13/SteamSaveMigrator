@@ -1,0 +1,136 @@
+<Window x:Class="SteamSaveMigrator.Wpf.SceneConverterWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Conversor de Saves entre Scenes"
+        Width="680" Height="600"
+        MinWidth="600" MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResizeWithGrip"
+        Background="{DynamicResource BrushBgDark}"
+        Foreground="{DynamicResource BrushTextPrimary}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Cabeçalho -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <TextBlock Text="🔄 Conversor de Saves entre Scenes"
+                       FontSize="20" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" />
+            <TextBlock Text="Converta saves entre diferentes emuladores/scenes (CODEX, RUNE, ARTIFACT, Goldberg, CPY, TENOKE, etc.) com análise de compatibilidade."
+                       FontSize="12.5" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,4,0,0" />
+        </StackPanel>
+
+        <!-- Card de Origem -->
+        <Border Grid.Row="1" Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}"
+                BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,14">
+            <StackPanel>
+                <TextBlock Text="SAVE DE ORIGEM" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource BrushTextMuted}" Margin="0,0,0,6" />
+                <TextBlock x:Name="SourceGameText" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,6">
+                    <Border Background="{DynamicResource BrushSurfaceLight}" CornerRadius="4" Padding="8,3" Margin="0,0,8,0">
+                        <TextBlock x:Name="SourceSceneText" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource BrushAccent}" />
+                    </Border>
+                    <Border Background="{DynamicResource BrushSurfaceLight}" CornerRadius="4" Padding="8,3" Margin="0,0,8,0">
+                        <TextBlock x:Name="SourceAppIdText" FontSize="12" Foreground="{DynamicResource BrushTextSecondary}" />
+                    </Border>
+                    <Border Background="{DynamicResource BrushSurfaceLight}" CornerRadius="4" Padding="8,3">
+                        <TextBlock x:Name="SourceStatsText" FontSize="12" Foreground="{DynamicResource BrushTextSecondary}" />
+                    </Border>
+                </StackPanel>
+                <TextBlock x:Name="SourcePathText" FontSize="11.5" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <!-- Seleção de Destino -->
+        <Border Grid.Row="2" Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}"
+                BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,14">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="SCENE DE DESTINO" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource BrushTextMuted}" Margin="0,0,0,6" />
+                <ComboBox Grid.Row="1" x:Name="TargetSceneCombo"
+                          DisplayMemberPath="DisplayName"
+                          SelectionChanged="TargetSceneCombo_SelectionChanged"
+                          Padding="10,8" FontSize="13" />
+                <CheckBox Grid.Row="2" x:Name="SafetyBackupCheckBox"
+                          IsChecked="True"
+                          Content="Criar backup de segurança automático se já existir save na pasta de destino"
+                          Foreground="{DynamicResource BrushTextSecondary}"
+                          FontSize="12" Margin="0,10,0,0" />
+            </Grid>
+        </Border>
+
+        <!-- Card de Análise de Compatibilidade -->
+        <Border Grid.Row="3" x:Name="AnalysisCard" Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}"
+                BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,14">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                    <TextBlock x:Name="CompatibilityBadgeText" FontSize="14" FontWeight="Bold" />
+                </StackPanel>
+
+                <TextBlock Grid.Row="1" x:Name="AnalysisSummaryText" FontSize="13" Foreground="{DynamicResource BrushTextPrimary}" TextWrapping="Wrap" Margin="0,0,0,8" />
+
+                <StackPanel Grid.Row="2" Margin="0,0,0,8">
+                    <TextBlock Text="Destino calculado:" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource BrushTextMuted}" />
+                    <TextBlock x:Name="TargetPathText" FontSize="12" Foreground="{DynamicResource BrushAccent}" TextWrapping="Wrap" Margin="0,2,0,2" />
+                    <TextBlock x:Name="RemoteAdjustText" FontSize="11.5" Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="WarningsList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{DynamicResource BrushSurfaceLight}" CornerRadius="4" Padding="8,6" Margin="0,0,0,6">
+                                    <TextBlock Text="{Binding}" FontSize="12" Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" />
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <!-- Rodapé com Botões -->
+        <Grid Grid.Row="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0" x:Name="OpenTargetButton"
+                    Content="📂 Abrir Pasta de Destino"
+                    Style="{StaticResource ButtonSecondaryStyle}"
+                    Click="OpenTargetButton_Click"
+                    Visibility="Collapsed"
+                    Padding="12,9" />
+
+            <Button Grid.Column="2" x:Name="ConvertButton"
+                    Content="🔄 Converter Save"
+                    Style="{StaticResource ButtonPrimaryStyle}"
+                    Click="ConvertButton_Click"
+                    Padding="16,9" Margin="0,0,10,0" />
+
+            <Button Grid.Column="3" Content="Fechar"
+                    Style="{StaticResource ButtonSecondaryStyle}"
+                    Click="CloseButton_Click"
+                    Padding="16,9" />
+        </Grid>
+    </Grid>
+</Window>
