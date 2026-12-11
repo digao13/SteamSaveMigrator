@@ -98,6 +98,36 @@ public class MockGoogleDriveService : IGoogleDriveService
         return Task.FromResult(false);
     }
 
+    public Task<CloudBackupInfo> UploadSteamDataBackupAsync(
+        string localZipPath,
+        string includedItemsSummary,
+        int totalFiles,
+        IProgress<double>? progress = null,
+        CancellationToken cancellationToken = default)
+    {
+        var fileInfo = new FileInfo(localZipPath);
+        var cloud = new CloudBackupInfo
+        {
+            FileId = $"steamdata_{Guid.NewGuid():N}",
+            FileName = Path.GetFileName(localZipPath),
+            GameName = includedItemsSummary,
+            AppId = 0,
+            FileSizeBytes = fileInfo.Exists ? fileInfo.Length : 1024,
+            CreatedTime = DateTime.Now,
+            SourceUsername = Environment.UserName,
+            AchievementsCount = totalFiles,
+            WebViewLink = "https://drive.google.com/file/d/steamdata_test"
+        };
+        UploadedFiles.Add(cloud);
+        progress?.Report(100.0);
+        return Task.FromResult(cloud);
+    }
+
+    public Task<List<CloudBackupInfo>> ListSteamDataBackupsAsync(CancellationToken cancellationToken = default)
+    {
+        return Task.FromResult(UploadedFiles.Where(x => x.AppId == 0).ToList());
+    }
+
     public bool HasConfiguredCredentials => true;
     public string? CurrentClientId => "mock_client_id";
 

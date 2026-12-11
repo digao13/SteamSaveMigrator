@@ -72,6 +72,21 @@ public interface IGoogleDriveService
     Task<bool> DeleteBackupAsync(string fileId, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Envia um arquivo .zip de backup de dados da Steam para a subpasta SteamDataBackups no Google Drive.
+    /// </summary>
+    Task<CloudBackupInfo> UploadSteamDataBackupAsync(
+        string localZipPath,
+        string includedItemsSummary,
+        int totalFiles,
+        IProgress<double>? progress = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Lista os backups de dados da Steam armazenados na subpasta SteamDataBackups no Google Drive.
+    /// </summary>
+    Task<List<CloudBackupInfo>> ListSteamDataBackupsAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Indica se o cliente possui credenciais OAuth configuradas (Client ID e Secret válidos).
     /// </summary>
     bool HasConfiguredCredentials { get; }

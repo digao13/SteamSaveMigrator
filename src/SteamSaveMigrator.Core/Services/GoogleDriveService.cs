@@ -22,6 +22,7 @@ public class GoogleDriveService : IGoogleDriveService
 {
     private const string ApplicationName = "SteamSaveMigrator";
     private const string BackupFolderName = "SteamSaveMigrator_Backups";
+    private const string SteamDataSubFolderName = "SteamDataBackups";
 
     // Escopos de acesso para gerenciar pastas e backups do usuário
     private static readonly string[] Scopes =
@@ -57,6 +58,7 @@ public class GoogleDriveService : IGoogleDriveService
     private readonly bool _isCustomStorage;
     private DriveService? _driveService;
     private string? _cachedFolderId;
+    private string? _cachedSteamDataFolderId;
 
     public GoogleDriveService(string? customStoragePath = null)
     {
@@ -532,6 +534,7 @@ public class GoogleDriveService : IGoogleDriveService
         _driveService?.Dispose();
         _driveService = null;
         _cachedFolderId = null;
+        _cachedSteamDataFolderId = null;
 
         try
         {
@@ -767,7 +770,7 @@ public class GoogleDriveService : IGoogleDriveService
         do
         {
             var request = service.Files.List();
-            request.Q = $"'{folderId}' in parents and trashed = false";
+            request.Q = $"'{folderId}' in parents and mimeType != 'application/vnd.google-apps.folder' and trashed = false";
             request.Fields = "nextPageToken, files(id, name, size, createdTime, webViewLink, description, properties)";
             request.OrderBy = "createdTime desc";
             request.PageSize = 200;
@@ -943,6 +946,180 @@ public class GoogleDriveService : IGoogleDriveService
         {
             return false;
         }
+    }
+
+    public async Task<string> GetOrCreateSteamDataFolderAsync(CancellationToken cancellationToken = default)
+    {
+        if (!string.IsNullOrEmpty(_cachedSteamDataFolderId))
+        {
+            return _cachedSteamDataFolderId;
+        }
+
+        var rootFolderId = await GetOrCreateBackupFolderAsync(cancellationToken);
+        var service = await GetDriveServiceAsync(forceLogin: false, cancellationToken);
+
+        var listReq = service.Files.List();
+        listReq.Q = $"mimeType = 'application/vnd.google-apps.folder' and name = '{SteamDataSubFolderName}' and '{rootFolderId}' in parents and trashed = false";
+        listReq.Fields = "files(id, name)";
+        listReq.Spaces = "drive";
+        var listRes = await listReq.ExecuteAsync(cancellationToken);
+
+        var existingFolder = listRes.Files?.FirstOrDefault();
+        if (existingFolder != null)
+        {
+            _cachedSteamDataFolderId = existingFolder.Id;
+            return _cachedSteamDataFolderId;
+        }
+
+        var folderMeta = new Google.Apis.Drive.v3.Data.File
+        {
+            Name = SteamDataSubFolderName,
+            MimeType = "application/vnd.google-apps.folder",
+            Parents = new List<string> { rootFolderId },
+            Description = "Backups manuais de dados da instalação da Steam (userdata, config, manifestos)"
+        };
+
+        var createReq = service.Files.Create(folderMeta);
+        createReq.Fields = "id";
+        var created = await createReq.ExecuteAsync(cancellationToken);
+
+        _cachedSteamDataFolderId = created.Id;
+        return _cachedSteamDataFolderId;
+    }
+
+    public async Task<CloudBackupInfo> UploadSteamDataBackupAsync(
+        string localZipPath,
+        string includedItemsSummary,
+        int totalFiles,
+        IProgress<double>? progress = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (!File.Exists(localZipPath))
+        {
+            throw new FileNotFoundException($"Arquivo de backup local não encontrado: {localZipPath}");
+        }
+
+        var service = await GetDriveServiceAsync(forceLogin: false, cancellationToken);
+        var folderId = await GetOrCreateSteamDataFolderAsync(cancellationToken);
+
+        var fileInfo = new FileInfo(localZipPath);
+        var fileName = Path.GetFileName(localZipPath);
+        var effectiveUser = Environment.UserName;
+
+        var properties = new Dictionary<string, string>
+        {
+            { "BackupType", "SteamData" },
+            { "IncludedItems", includedItemsSummary },
+            { "TotalFiles", totalFiles.ToString() },
+            { "CreatedBy", ApplicationName },
+            { "MachineName", Environment.MachineName },
+            { "SourceUser", effectiveUser }
+        };
+
+        var fileMetadata = new Google.Apis.Drive.v3.Data.File
+        {
+            Name = fileName,
+            Parents = new List<string> { folderId },
+            Description = $"Backup de Dados da Steam: {includedItemsSummary} ({totalFiles} arquivos) - Usuário: {effectiveUser}",
+            Properties = properties
+        };
+
+        await using var fileStream = new FileStream(localZipPath, FileMode.Open, FileAccess.Read);
+        var createRequest = service.Files.Create(fileMetadata, fileStream, "application/zip");
+        createRequest.Fields = "id, name, size, createdTime, webViewLink, properties";
+
+        if (progress != null)
+        {
+            createRequest.ProgressChanged += uploadProgress =>
+            {
+                if (fileInfo.Length > 0 && uploadProgress.BytesSent > 0)
+                {
+                    var pct = (double)uploadProgress.BytesSent / fileInfo.Length * 100.0;
+                    progress.Report(Math.Min(100.0, pct));
+                }
+            };
+        }
+
+        var uploadResult = await createRequest.UploadAsync(cancellationToken);
+        if (uploadResult.Status == Google.Apis.Upload.UploadStatus.Failed)
+        {
+            throw uploadResult.Exception ?? new Exception("Falha no upload do backup de dados da Steam para o Google Drive.");
+        }
+
+        var uploadedFile = createRequest.ResponseBody;
+
+        return new CloudBackupInfo
+        {
+            FileId = uploadedFile.Id,
+            FileName = uploadedFile.Name,
+            GameName = includedItemsSummary,
+            AppId = 0,
+            FileSizeBytes = fileInfo.Length,
+            CreatedTime = uploadedFile.CreatedTimeDateTimeOffset?.LocalDateTime ?? DateTime.Now,
+            SourceUsername = effectiveUser,
+            SourceMachineName = Environment.MachineName,
+            WebViewLink = uploadedFile.WebViewLink,
+            AchievementsCount = totalFiles
+        };
+    }
+
+    public async Task<List<CloudBackupInfo>> ListSteamDataBackupsAsync(CancellationToken cancellationToken = default)
+    {
+        var service = await GetDriveServiceAsync(forceLogin: false, cancellationToken);
+        var folderId = await GetOrCreateSteamDataFolderAsync(cancellationToken);
+
+        var allFiles = new List<Google.Apis.Drive.v3.Data.File>();
+        string? pageToken = null;
+
+        do
+        {
+            var request = service.Files.List();
+            request.Q = $"'{folderId}' in parents and mimeType != 'application/vnd.google-apps.folder' and trashed = false";
+            request.Fields = "nextPageToken, files(id, name, size, createdTime, webViewLink, description, properties)";
+            request.OrderBy = "createdTime desc";
+            request.PageSize = 200;
+            request.PageToken = pageToken;
+
+            var result = await request.ExecuteAsync(cancellationToken);
+            if (result?.Files != null)
+            {
+                allFiles.AddRange(result.Files);
+            }
+            pageToken = result?.NextPageToken;
+        } while (!string.IsNullOrEmpty(pageToken) && !cancellationToken.IsCancellationRequested);
+
+        var list = new List<CloudBackupInfo>();
+        foreach (var file in allFiles)
+        {
+            string includedItems = "Dados da Steam";
+            int totalFiles = 0;
+            string sourceUser = string.Empty;
+            string machineName = string.Empty;
+
+            if (file.Properties != null)
+            {
+                if (file.Properties.TryGetValue("IncludedItems", out var items)) includedItems = items;
+                if (file.Properties.TryGetValue("TotalFiles", out var tfStr) && int.TryParse(tfStr, out var tf)) totalFiles = tf;
+                if (file.Properties.TryGetValue("SourceUser", out var sUser)) sourceUser = sUser;
+                if (file.Properties.TryGetValue("MachineName", out var mName)) machineName = mName;
+            }
+
+            list.Add(new CloudBackupInfo
+            {
+                FileId = file.Id,
+                FileName = file.Name,
+                GameName = includedItems,
+                AppId = 0,
+                FileSizeBytes = file.Size ?? 0,
+                CreatedTime = file.CreatedTimeDateTimeOffset?.LocalDateTime,
+                SourceUsername = sourceUser,
+                SourceMachineName = machineName,
+                WebViewLink = file.WebViewLink,
+                AchievementsCount = totalFiles
+            });
+        }
+
+        return list;
     }
 
     public string GetOAuthSetupGuideText()

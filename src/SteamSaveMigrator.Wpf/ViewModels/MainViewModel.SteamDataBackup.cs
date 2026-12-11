@@ -18,6 +18,7 @@ public partial class MainViewModel
 {
     private SteamDataBackupInfo? _selectedSteamDataBackup;
     private bool _createSafetyBackupBeforeSteamRestore = true;
+    private bool _uploadSteamDataToCloudOnBackup;
     private bool _isSteamDataBusy;
     private string _steamDataStatusMessage = "Pronto para inspecionar e fazer backup manual dos dados da Steam.";
 
@@ -40,6 +41,12 @@ public partial class MainViewModel
     {
         get => _createSafetyBackupBeforeSteamRestore;
         set => SetProperty(ref _createSafetyBackupBeforeSteamRestore, value);
+    }
+
+    public bool UploadSteamDataToCloudOnBackup
+    {
+        get => _uploadSteamDataToCloudOnBackup;
+        set => SetProperty(ref _uploadSteamDataToCloudOnBackup, value);
     }
 
     public bool IsSteamDataBusy
@@ -69,6 +76,7 @@ public partial class MainViewModel
     public ICommand ImportSteamDataBackupCommand { get; private set; } = null!;
     public ICommand DeleteSteamDataBackupCommand { get; private set; } = null!;
     public ICommand OpenSteamDataBackupFolderCommand { get; private set; } = null!;
+    public ICommand UploadSteamDataBackupToCloudCommand { get; private set; } = null!;
 
     private void InitializeSteamDataBackup()
     {
@@ -83,9 +91,12 @@ public partial class MainViewModel
             async () => await ImportExternalSteamDataBackupAsync(),
             () => !IsSteamDataBusy && SteamInfo.IsFound);
         DeleteSteamDataBackupCommand = new RelayCommand(
-            DeleteSelectedSteamDataBackup,
+            async () => await DeleteSelectedSteamDataBackupAsync(),
             () => !IsSteamDataBusy && SelectedSteamDataBackup != null);
         OpenSteamDataBackupFolderCommand = new RelayCommand(OpenSteamDataBackupFolder);
+        UploadSteamDataBackupToCloudCommand = new RelayCommand(
+            async () => await UploadSelectedSteamDataBackupToCloudAsync(),
+            () => !IsSteamDataBusy && IsGoogleDriveConnected && SelectedSteamDataBackup != null && !SelectedSteamDataBackup.IsCloudOnly);
     }
 
     private void RefreshSteamData()
@@ -109,6 +120,62 @@ public partial class MainViewModel
         SteamDataStatusMessage = SteamInfo.IsFound
             ? $"Steam detectada em {SteamInfo.SteamPath} • {SteamDataBackups.Count} backup(s) disponível(is)."
             : "Instalação da Steam não detectada. Verifique na aba 'Status da Steam'.";
+
+        if (IsGoogleDriveConnected)
+        {
+            _ = LoadCloudSteamDataBackupsAsync();
+        }
+    }
+
+    private async Task LoadCloudSteamDataBackupsAsync()
+    {
+        try
+        {
+            var cloudBackups = await _engine.GoogleDrive.ListSteamDataBackupsAsync();
+            if (cloudBackups.Count == 0) return;
+
+            await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                var localNames = SteamDataBackups
+                    .Select(b => b.FileName)
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+                var added = 0;
+                foreach (var c in cloudBackups)
+                {
+                    if (localNames.Contains(c.FileName)) continue;
+
+                    SteamDataBackups.Add(new SteamDataBackupInfo
+                    {
+                        FileName = c.FileName,
+                        ZipFilePath = string.Empty,
+                        IncludedItemsSummary = string.IsNullOrWhiteSpace(c.GameName) ? "Dados da Steam" : c.GameName,
+                        TotalFiles = c.AchievementsCount,
+                        TotalSizeBytes = c.FileSizeBytes,
+                        CreatedAt = c.CreatedTime?.ToUniversalTime() ?? DateTime.UtcNow,
+                        IsCloudOnly = true,
+                        CloudFileId = c.FileId
+                    });
+                    added++;
+                }
+
+                if (added > 0 && SelectedSteamDataBackup == null)
+                {
+                    SelectedSteamDataBackup = SteamDataBackups.FirstOrDefault();
+                }
+
+                if (added > 0)
+                {
+                    SteamDataStatusMessage = SteamInfo.IsFound
+                        ? $"Steam detectada • {SteamDataBackups.Count} backup(s) ({added} na nuvem)."
+                        : $"{SteamDataBackups.Count} backup(s) disponível(is) ({added} na nuvem).";
+                }
+            });
+        }
+        catch
+        {
+            // Silencioso para não bloquear a tela caso o token da nuvem expire ou falhe em segundo plano
+        }
     }
 
     private async Task CreateSteamDataBackupAsync()
@@ -141,23 +208,47 @@ public partial class MainViewModel
                 SteamDataBackupDirectory,
                 progress);
 
-            RefreshSteamData();
-            SteamDataStatusMessage = res.Message;
-
             if (res.Success)
             {
+                string cloudInfo = string.Empty;
+                if (UploadSteamDataToCloudOnBackup && IsGoogleDriveConnected && !string.IsNullOrWhiteSpace(res.OutputPath))
+                {
+                    try
+                    {
+                        SteamDataStatusMessage = "Enviando backup dos dados da Steam para o Google Drive...";
+                        var summary = string.Join(", ", selectedKeys);
+                        var uploadProg = new Progress<double>(pct =>
+                            SteamDataStatusMessage = $"Enviando para o Google Drive... {pct:0}%");
+                        await _engine.GoogleDrive.UploadSteamDataBackupAsync(
+                            res.OutputPath,
+                            summary,
+                            res.FilesProcessed,
+                            uploadProg);
+                        cloudInfo = "\n\n☁️ Enviado com sucesso para a nuvem (SteamSaveMigrator_Backups/SteamDataBackups).";
+                    }
+                    catch (Exception ex)
+                    {
+                        cloudInfo = $"\n\n⚠️ Falha ao enviar para a nuvem: {ex.Message}";
+                    }
+                }
+
+                RefreshSteamData();
+                SteamDataStatusMessage = res.Message;
+
                 var warnText = res.Warnings.Count > 0
                     ? $"\n\nAvisos ({res.Warnings.Count} arquivo(s) em uso ou ignorados):\n" + string.Join("\n", res.Warnings.Take(5))
                     : string.Empty;
 
                 MessageBox.Show(
-                    $"{res.Message}\n\nArquivo gerado:\n{res.OutputPath}{warnText}",
+                    $"{res.Message}\n\nArquivo gerado:\n{res.OutputPath}{cloudInfo}{warnText}",
                     "Backup dos Dados da Steam Concluído",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
             }
             else
             {
+                RefreshSteamData();
+                SteamDataStatusMessage = res.Message;
                 MessageBox.Show(res.Message, "Erro no Backup", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
@@ -170,7 +261,77 @@ public partial class MainViewModel
     private async Task RestoreSelectedSteamDataBackupAsync()
     {
         if (SelectedSteamDataBackup == null) return;
-        await RestoreSteamDataZipAsync(SelectedSteamDataBackup.ZipFilePath, SelectedSteamDataBackup.IncludedItemsSummary);
+
+        var targetZipPath = SelectedSteamDataBackup.ZipFilePath;
+        if (SelectedSteamDataBackup.IsCloudOnly && !string.IsNullOrWhiteSpace(SelectedSteamDataBackup.CloudFileId))
+        {
+            IsSteamDataBusy = true;
+            try
+            {
+                SteamDataStatusMessage = $"Baixando '{SelectedSteamDataBackup.FileName}' do Google Drive...";
+                Directory.CreateDirectory(SteamDataBackupDirectory);
+                var localTarget = Path.Combine(SteamDataBackupDirectory, SelectedSteamDataBackup.FileName);
+                var dlProg = new Progress<double>(pct =>
+                    SteamDataStatusMessage = $"Baixando da nuvem... {pct:0}%");
+
+                targetZipPath = await _engine.GoogleDrive.DownloadBackupAsync(
+                    SelectedSteamDataBackup.CloudFileId,
+                    localTarget,
+                    dlProg);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Erro ao baixar backup da nuvem: {ex.Message}", "Erro na Nuvem", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            finally
+            {
+                IsSteamDataBusy = false;
+            }
+        }
+
+        await RestoreSteamDataZipAsync(targetZipPath, SelectedSteamDataBackup.IncludedItemsSummary);
+    }
+
+    private async Task UploadSelectedSteamDataBackupToCloudAsync()
+    {
+        if (SelectedSteamDataBackup == null || SelectedSteamDataBackup.IsCloudOnly) return;
+
+        if (!IsGoogleDriveConnected)
+        {
+            MessageBox.Show("Conecte sua conta do Google Drive na aba 'Nuvem & Monitor' primeiro.", "Google Drive", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        IsSteamDataBusy = true;
+        try
+        {
+            SteamDataStatusMessage = $"Enviando '{SelectedSteamDataBackup.FileName}' para a nuvem...";
+            var progress = new Progress<double>(pct =>
+                SteamDataStatusMessage = $"Enviando para o Google Drive... {pct:0}%");
+
+            await _engine.GoogleDrive.UploadSteamDataBackupAsync(
+                SelectedSteamDataBackup.ZipFilePath,
+                SelectedSteamDataBackup.IncludedItemsSummary,
+                SelectedSteamDataBackup.TotalFiles,
+                progress);
+
+            SteamDataStatusMessage = $"Backup '{SelectedSteamDataBackup.FileName}' enviado para SteamSaveMigrator_Backups/SteamDataBackups.";
+            MessageBox.Show(
+                $"Backup enviado com sucesso para o Google Drive!\n\nPasta: SteamSaveMigrator_Backups/SteamDataBackups\nArquivo: {SelectedSteamDataBackup.FileName}",
+                "Envio para Nuvem Concluído",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            SteamDataStatusMessage = $"Erro ao enviar para nuvem: {ex.Message}";
+            MessageBox.Show($"Não foi possível enviar o backup para a nuvem: {ex.Message}", "Erro na Nuvem", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            IsSteamDataBusy = false;
+        }
     }
 
     private async Task ImportExternalSteamDataBackupAsync()
@@ -265,30 +426,46 @@ public partial class MainViewModel
         }
     }
 
-    private void DeleteSelectedSteamDataBackup()
+    private async Task DeleteSelectedSteamDataBackupAsync()
     {
         if (SelectedSteamDataBackup == null) return;
 
+        var originLabel = SelectedSteamDataBackup.IsCloudOnly ? " (na nuvem Google Drive)" : string.Empty;
         var confirm = MessageBox.Show(
-            $"Tem certeza que deseja excluir o backup:\n{SelectedSteamDataBackup.FileName}?",
+            $"Tem certeza que deseja excluir o backup{originLabel}:\n{SelectedSteamDataBackup.FileName}?",
             "Confirmar Exclusão",
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning);
 
         if (confirm != MessageBoxResult.Yes) return;
 
+        IsSteamDataBusy = true;
         try
         {
-            if (File.Exists(SelectedSteamDataBackup.ZipFilePath))
+            if (SelectedSteamDataBackup.IsCloudOnly && !string.IsNullOrWhiteSpace(SelectedSteamDataBackup.CloudFileId))
+            {
+                var deleted = await _engine.GoogleDrive.DeleteBackupAsync(SelectedSteamDataBackup.CloudFileId);
+                if (!deleted)
+                {
+                    MessageBox.Show("Não foi possível excluir o backup na nuvem.", "Erro", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
+            }
+            else if (File.Exists(SelectedSteamDataBackup.ZipFilePath))
             {
                 File.Delete(SelectedSteamDataBackup.ZipFilePath);
             }
+
             RefreshSteamData();
             SteamDataStatusMessage = "Backup removido com sucesso.";
         }
         catch (Exception ex)
         {
             MessageBox.Show($"Não foi possível excluir o backup: {ex.Message}", "Erro", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            IsSteamDataBusy = false;
         }
     }
 

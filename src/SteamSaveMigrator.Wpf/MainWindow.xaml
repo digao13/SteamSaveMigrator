@@ -1618,120 +1618,145 @@
             <!-- ABA 5: DADOS DA STEAM (BACKUP MANUAL PARA FORMATAÇÃO)                 -->
             <!-- ===================================================================== -->
             <TabItem Header="🛡️  Dados da Steam">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="0,12,0,0">
-                        <!-- Cabeçalho e Ações de Backup -->
-                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16" Padding="20">
-                            <StackPanel>
-                                <Grid Margin="0,0,0,12">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Backup Manual de Dados Sensíveis da Steam" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" />
-                                        <TextBlock Text="Ideal para formatação do PC ou instalação limpa da Steam. Selecione o que deseja salvar (userdata, config, manifestos) e restaure quando precisar."
-                                                   FontSize="13" Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
-                                        <Button Content="🔄 Atualizar" Style="{StaticResource ButtonSecondaryStyle}" Command="{Binding RefreshSteamDataCommand}" Margin="0,0,8,0" />
-                                        <Button Content="📂 Pasta de Backups" Style="{StaticResource ButtonSecondaryStyle}" Command="{Binding OpenSteamDataBackupFolderCommand}" />
-                                    </StackPanel>
-                                </Grid>
+                <Grid Margin="0,8,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
 
-                                <!-- Caminho da Steam -->
-                                <Border Background="{DynamicResource BrushSurfaceLight}" CornerRadius="6" Padding="12,8" Margin="0,0,0,14" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="Pasta da Steam: " FontSize="13" FontWeight="Bold" Foreground="{DynamicResource BrushTextSecondary}" />
-                                        <TextBlock Text="{Binding SteamInfo.SteamPath}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource BrushAccent}" />
-                                    </StackPanel>
-                                </Border>
-
-                                <!-- Lista de Itens da Steam -->
-                                <ItemsControl ItemsSource="{Binding SteamDataItems}" Margin="0,0,0,14">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Border Background="{DynamicResource BrushSurfaceLight}" CornerRadius="7" Padding="14,10" Margin="0,0,0,8" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1">
-                                                <Grid>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="Auto" />
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" IsEnabled="{Binding Exists}" VerticalAlignment="Center" Margin="0,0,12,0" />
-                                                    <StackPanel Grid.Column="1">
-                                                        <StackPanel Orientation="Horizontal">
-                                                            <TextBlock Text="{Binding DisplayName}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" />
-                                                            <Border Background="{DynamicResource BrushSuccessBg}" CornerRadius="4" Padding="6,2" Margin="8,0,0,0"
-                                                                    Visibility="{Binding IsRecommended, Converter={StaticResource BoolToVisConverter}}">
-                                                                <TextBlock Text="Recomendado" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource BrushSuccessVibrant}" />
-                                                            </Border>
-                                                        </StackPanel>
-                                                        <TextBlock Text="{Binding Description}" FontSize="12.5" Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" Margin="0,3,0,0" />
-                                                    </StackPanel>
-                                                    <TextBlock Grid.Column="2" Text="{Binding StatusBadge}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource BrushAccent}" VerticalAlignment="Center" Margin="12,0,0,0" />
-                                                </Grid>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{Binding SteamDataStatusMessage}" FontSize="12.5" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                    <Button Grid.Column="1" Content="💾 Criar Backup dos Dados da Steam" Style="{StaticResource ButtonPrimaryStyle}" Command="{Binding CreateSteamDataBackupCommand}" Padding="18,10" />
-                                </Grid>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Backups Disponíveis para Restauração -->
-                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16" Padding="20">
-                            <StackPanel>
-                                <Grid Margin="0,0,0,12">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Backups Disponíveis para Restauração" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" />
-                                        <TextBlock Text="Dica: Feche a Steam antes de restaurar userdata/config para garantir que nenhum arquivo esteja em uso."
-                                                   FontSize="12.5" Foreground="{DynamicResource BrushWarning}" Margin="0,3,0,0" />
-                                    </StackPanel>
-                                    <CheckBox Grid.Column="1" Content="Criar backup de segurança antes de restaurar"
-                                              IsChecked="{Binding CreateSafetyBackupBeforeSteamRestore}"
-                                              VerticalAlignment="Center" Foreground="{DynamicResource BrushTextPrimary}" FontSize="12.5" />
-                                </Grid>
-
-                                <DataGrid ItemsSource="{Binding SteamDataBackups}"
-                                          SelectedItem="{Binding SelectedSteamDataBackup}"
-                                          AutoGenerateColumns="False"
-                                          CanUserAddRows="False"
-                                          IsReadOnly="True"
-                                          SelectionMode="Single"
-                                          MinHeight="160"
-                                          MaxHeight="280"
-                                          Margin="0,0,0,12">
-                                    <DataGrid.Columns>
-                                        <DataGridTextColumn Header="Arquivo" Binding="{Binding FileName}" Width="*" />
-                                        <DataGridTextColumn Header="Itens Incluídos" Binding="{Binding IncludedItemsSummary}" Width="180" />
-                                        <DataGridTextColumn Header="Arquivos" Binding="{Binding TotalFiles}" Width="85" />
-                                        <DataGridTextColumn Header="Tamanho" Binding="{Binding SizeFormatted}" Width="95" />
-                                        <DataGridTextColumn Header="Criado em" Binding="{Binding CreatedAtFormatted}" Width="140" />
-                                    </DataGrid.Columns>
-                                </DataGrid>
-
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                    <Button Content="🗑️ Excluir" Style="{StaticResource ButtonSecondaryStyle}" Command="{Binding DeleteSteamDataBackupCommand}" Margin="0,0,8,0" />
-                                    <Button Content="📥 Restaurar de ZIP Externo..." Style="{StaticResource ButtonSecondaryStyle}" Command="{Binding ImportSteamDataBackupCommand}" Margin="0,0,8,0" />
-                                    <Button Content="♻️ Restaurar Selecionado" Style="{StaticResource ButtonAccentStyle}" Command="{Binding RestoreSteamDataBackupCommand}" Padding="16,9" />
+                    <!-- Card 1: Cabeçalho e Ações de Backup (Compacto, 2x2) -->
+                    <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Margin="0,0,0,10" Padding="14,12">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Backup Manual de Dados Sensíveis da Steam" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" />
+                                    <TextBlock Text="Ideal para formatação do PC ou instalação limpa. Selecione o que deseja salvar (userdata, config, manifestos) e restaure quando precisar."
+                                               FontSize="12" Foreground="{DynamicResource BrushTextSecondary}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
                                 </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                                    <Button Content="🔄 Atualizar" Style="{StaticResource ButtonSecondaryStyle}" Command="{Binding RefreshSteamDataCommand}" Padding="10,6" Margin="0,0,8,0" />
+                                    <Button Content="📂 Pasta de Backups" Style="{StaticResource ButtonSecondaryStyle}" Command="{Binding OpenSteamDataBackupFolderCommand}" Padding="10,6" />
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Caminho da Steam -->
+                            <Border Background="{DynamicResource BrushSurfaceLight}" CornerRadius="6" Padding="8,5" Margin="0,0,0,8" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Pasta da Steam: " FontSize="12" FontWeight="Bold" Foreground="{DynamicResource BrushTextSecondary}" />
+                                    <TextBlock Text="{Binding SteamInfo.SteamPath}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource BrushAccent}" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Lista de Itens da Steam em 2 Colunas -->
+                            <ItemsControl ItemsSource="{Binding SteamDataItems}" Margin="0,0,0,6">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="2" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource BrushSurfaceLight}" CornerRadius="7" Padding="10,7" Margin="0,0,6,6" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" IsEnabled="{Binding Exists}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                                <StackPanel Grid.Column="1">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding DisplayName}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" TextTrimming="CharacterEllipsis" />
+                                                        <Border Background="{DynamicResource BrushSuccessBg}" CornerRadius="4" Padding="5,1" Margin="6,0,0,0"
+                                                                Visibility="{Binding IsRecommended, Converter={StaticResource BoolToVisConverter}}">
+                                                            <TextBlock Text="Recomendado" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BrushSuccessVibrant}" />
+                                                        </Border>
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding Description}" FontSize="11.5" Foreground="{DynamicResource BrushTextSecondary}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Description}" Margin="0,2,0,0" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="2" Text="{Binding StatusBadge}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource BrushAccent}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="{Binding SteamDataStatusMessage}" FontSize="12" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <CheckBox Content="☁️ Salvar também na nuvem"
+                                              IsChecked="{Binding UploadSteamDataToCloudOnBackup}"
+                                              IsEnabled="{Binding IsGoogleDriveConnected}"
+                                              ToolTip="Envia automaticamente o ZIP para o Google Drive em SteamSaveMigrator_Backups/SteamDataBackups (separado dos saves dos jogos)."
+                                              VerticalAlignment="Center"
+                                              Foreground="{DynamicResource BrushTextPrimary}"
+                                              FontSize="12"
+                                              Margin="0,0,12,0" />
+                                    <Button Content="💾 Criar Backup dos Dados da Steam" Style="{StaticResource ButtonPrimaryStyle}" Command="{Binding CreateSteamDataBackupCommand}" Padding="14,7" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Card 2: Backups Disponíveis para Restauração (Ocupa o restante da altura) -->
+                    <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Margin="0" Padding="14,12">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Backups Disponíveis para Restauração" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" />
+                                    <TextBlock Text="Dica: Feche a Steam antes de restaurar userdata/config para garantir que nenhum arquivo esteja em uso."
+                                               FontSize="12" Foreground="{DynamicResource BrushWarning}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <CheckBox Grid.Column="1" Content="Criar backup de segurança antes de restaurar"
+                                          IsChecked="{Binding CreateSafetyBackupBeforeSteamRestore}"
+                                          VerticalAlignment="Center" Foreground="{DynamicResource BrushTextPrimary}" FontSize="12" />
+                            </Grid>
+
+                            <DataGrid Grid.Row="1"
+                                      ItemsSource="{Binding SteamDataBackups}"
+                                      SelectedItem="{Binding SelectedSteamDataBackup}"
+                                      AutoGenerateColumns="False"
+                                      CanUserAddRows="False"
+                                      IsReadOnly="True"
+                                      SelectionMode="Single"
+                                      Margin="0,8,0,8">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Arquivo" Binding="{Binding FileName}" Width="*" />
+                                    <DataGridTextColumn Header="Origem" Binding="{Binding OriginBadge}" Width="90" />
+                                    <DataGridTextColumn Header="Itens Incluídos" Binding="{Binding IncludedItemsSummary}" Width="160" />
+                                    <DataGridTextColumn Header="Arquivos" Binding="{Binding TotalFiles}" Width="75" />
+                                    <DataGridTextColumn Header="Tamanho" Binding="{Binding SizeFormatted}" Width="85" />
+                                    <DataGridTextColumn Header="Criado em" Binding="{Binding CreatedAtFormatted}" Width="130" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="🗑️ Excluir" Style="{StaticResource ButtonSecondaryStyle}" Command="{Binding DeleteSteamDataBackupCommand}" Padding="12,7" Margin="0,0,8,0" />
+                                <Button Content="☁️ Enviar p/ Nuvem" Style="{StaticResource ButtonSecondaryStyle}" Command="{Binding UploadSteamDataBackupToCloudCommand}" Padding="12,7" Margin="0,0,8,0" />
+                                <Button Content="📥 Restaurar de ZIP Externo..." Style="{StaticResource ButtonSecondaryStyle}" Command="{Binding ImportSteamDataBackupCommand}" Padding="12,7" Margin="0,0,8,0" />
+                                <Button Content="♻️ Restaurar Selecionado" Style="{StaticResource ButtonAccentStyle}" Command="{Binding RestoreSteamDataBackupCommand}" Padding="14,7" />
                             </StackPanel>
-                        </Border>
-                    </StackPanel>
-                </ScrollViewer>
+                        </Grid>
+                    </Border>
+                </Grid>
             </TabItem>
 
             <!-- ===================================================================== -->

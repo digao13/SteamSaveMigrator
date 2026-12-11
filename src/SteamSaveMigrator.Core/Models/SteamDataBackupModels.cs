@@ -74,7 +74,10 @@ public class SteamDataBackupInfo
     public int TotalFiles { get; set; }
     public long TotalSizeBytes { get; set; }
     public string SourceSteamPath { get; set; } = string.Empty;
+    public bool IsCloudOnly { get; set; }
+    public string? CloudFileId { get; set; }
 
+    public string OriginBadge => IsCloudOnly ? "☁️ Nuvem" : "💻 Local";
     public string SizeFormatted => ByteSizeFormatter.FormatBytes(TotalSizeBytes);
     public string CreatedAtFormatted => CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm");
 }
