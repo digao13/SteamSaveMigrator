@@ -25,7 +25,7 @@ public partial class MainViewModel : ViewModelBase
     private readonly SteamSaveMigratorEngine _engine = new();
 
     // Versão da Aplicação
-    public string AppVersion => typeof(MainViewModel).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "1.8.8";
+    public string AppVersion => typeof(MainViewModel).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "1.9.0";
     public string AppVersionDisplay => $"v{AppVersion}";
     public string WindowTitle => $"SteamSave Migrator {AppVersionDisplay} \u2022 Migrador, Conquistas e Conversor de Saves Steam";
     public string FooterStatusDisplay => $"SteamSaveMigrator {AppVersionDisplay} \u2022 Backup em Lote, Conquistas & Restauração Automática";
@@ -267,6 +267,9 @@ public partial class MainViewModel : ViewModelBase
 
         // Inicializa módulo de atualizações via GitHub e renderização por resolução
         InitializeUpdatesAndDisplay(userSettings);
+
+        // Inicializa módulo de backup manual dos dados da Steam
+        InitializeSteamDataBackup();
     }
 
     public async Task InitializeAsync()
@@ -316,6 +319,8 @@ public partial class MainViewModel : ViewModelBase
             SteamStatusText = "Steam não detectada no registro padrão";
             Games.Clear();
         }
+
+        RefreshSteamData();
 
         // Detecta perfis Windows disponíveis nesta máquina
         var winProfiles = WindowsKnownFolders.GetAvailableUserProfiles();

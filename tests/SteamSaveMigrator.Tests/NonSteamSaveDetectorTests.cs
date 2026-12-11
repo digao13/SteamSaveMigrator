@@ -246,4 +246,33 @@ public class NonSteamSaveDetectorTests : IDisposable
             Assert.True(manifest.AppId == 1091500u || manifest.AppId == 292030u);
         }
     }
+
+    [Fact]
+    public void GetKnownSearchLocations_ContainsGoldbergUplayEmuAndOrbit()
+    {
+        var locations = NonSteamSaveDetector.GetKnownSearchLocations();
+        var paths = locations.Select(l => l.Path).ToList();
+
+        Assert.Contains(paths, p => p.EndsWith("Goldberg UplayEmu Saves", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(paths, p => p.EndsWith("uplay_emu", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(paths, p => p.EndsWith("Orbit", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public async Task DetectAllAsync_DetectsRaymanLegendsRetoldInUplayEmu()
+    {
+        var uplayDir = Path.Combine(_testRoot, "Goldberg UplayEmu Saves", "5782");
+        Directory.CreateDirectory(uplayDir);
+        File.WriteAllText(Path.Combine(uplayDir, "saveslot_0.save"), "rayman retold save");
+
+        var detected = await NonSteamSaveDetector.DetectAllAsync(new[]
+        {
+            Path.Combine(_testRoot, "Goldberg UplayEmu Saves")
+        });
+
+        var rayman = detected.FirstOrDefault(d => d.AppId == 5782);
+        Assert.NotNull(rayman);
+        Assert.Equal("Rayman Legends Retold", rayman.GameName);
+        Assert.Equal("ARTIFACT / UplayEmu", rayman.CrackSource);
+    }
 }

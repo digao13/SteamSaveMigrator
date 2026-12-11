@@ -27,6 +27,21 @@ public static class NonSteamSaveDetector
 {
     private static readonly HttpClient HttpClient = new() { Timeout = TimeSpan.FromSeconds(2.5) };
     private static readonly ConcurrentDictionary<uint, string> AppNameCache = new();
+    private static readonly IReadOnlyDictionary<uint, string> UplayAppNameCache = new Dictionary<uint, string>
+    {
+        [5782] = "Rayman Legends Retold",
+        [5731] = "Rayman Legends Retold",
+        [720] = "Assassin's Creed Unity",
+        [1875] = "Assassin's Creed Origins",
+        [5059] = "Assassin's Creed Odyssey",
+        [5266] = "Assassin's Creed Valhalla",
+        [568] = "Watch Dogs",
+        [2688] = "Watch Dogs 2",
+        [1803] = "Far Cry 5",
+        [5210] = "Far Cry 6",
+        [5406] = "Immortals Fenyx Rising",
+        [6146] = "Prince of Persia: The Lost Crown"
+    };
     private static string? _cacheFilePath;
 
     static NonSteamSaveDetector()
@@ -141,7 +156,7 @@ public static class NonSteamSaveDetector
         AddIfPossible(Path.Combine(folders.AppDataRoaming, "SmartSteamEmu"), "SmartSteamEmu", "Saves SmartSteamEmu");
 
         // =========================================================================
-        // 12. ARTIFACT
+        // 12. ARTIFACT e UplayEmu (Goldberg UplayEmu Saves / uplay_emu / Orbit)
         // =========================================================================
         AddIfPossible(Path.Combine(commonDocs, "Steam", "ARTIFACT"), "ARTIFACT", "Saves ARTIFACT (Público Steam)");
         AddIfPossible(Path.Combine(commonDocs, "ARTIFACT"), "ARTIFACT", "Saves ARTIFACT (Documentos Públicos)");
@@ -155,6 +170,26 @@ public static class NonSteamSaveDetector
         AddIfPossible(Path.Combine(folders.Documents, "ArtifactSave"), "ARTIFACT", "Saves ARTIFACT (ArtifactSave Documentos)");
         AddIfPossible(Path.Combine(commonAppData, "Steam", "ARTIFACT"), "ARTIFACT", "Saves ARTIFACT (ProgramData Steam)");
         AddIfPossible(Path.Combine(commonAppData, "ARTIFACT"), "ARTIFACT", "Saves ARTIFACT (ProgramData)");
+
+        if (!string.IsNullOrWhiteSpace(folders.AppDataRoaming))
+        {
+            AddIfPossible(Path.Combine(folders.AppDataRoaming, "Goldberg UplayEmu Saves"), "ARTIFACT / UplayEmu", "Saves ARTIFACT / Goldberg UplayEmu (Roaming)");
+            AddIfPossible(Path.Combine(folders.AppDataRoaming, "uplay_emu"), "ARTIFACT / UplayEmu", "Saves uplay_emu (Roaming)");
+            AddIfPossible(Path.Combine(folders.AppDataRoaming, "Orbit"), "Orbit", "Saves Orbit Ubisoft (Roaming)");
+        }
+        if (!string.IsNullOrWhiteSpace(folders.AppDataLocal))
+        {
+            AddIfPossible(Path.Combine(folders.AppDataLocal, "Goldberg UplayEmu Saves"), "ARTIFACT / UplayEmu", "Saves ARTIFACT / Goldberg UplayEmu (Local)");
+            AddIfPossible(Path.Combine(folders.AppDataLocal, "uplay_emu"), "ARTIFACT / UplayEmu", "Saves uplay_emu (Local)");
+        }
+        if (!string.IsNullOrWhiteSpace(commonDocs))
+        {
+            AddIfPossible(Path.Combine(commonDocs, "Goldberg UplayEmu Saves"), "ARTIFACT / UplayEmu", "Saves ARTIFACT / Goldberg UplayEmu (Público)");
+        }
+        if (!string.IsNullOrWhiteSpace(commonAppData))
+        {
+            AddIfPossible(Path.Combine(commonAppData, "Orbit"), "Orbit", "Saves Orbit Ubisoft (ProgramData)");
+        }
 
         // =========================================================================
         // 13. GSE Saves (Goldberg Fork)
@@ -258,6 +293,7 @@ public static class NonSteamSaveDetector
                         else if (dirName.Contains("CPY", StringComparison.OrdinalIgnoreCase)) detectedCrack = "CPY";
                         else if (dirName.Contains("HOODLUM", StringComparison.OrdinalIgnoreCase)) detectedCrack = "HOODLUM";
                         else if (dirName.Contains("Voices38", StringComparison.OrdinalIgnoreCase)) detectedCrack = "Voices38";
+                        else if (dirName.Contains("UplayEmu", StringComparison.OrdinalIgnoreCase) || dirName.Contains("uplay_emu", StringComparison.OrdinalIgnoreCase)) detectedCrack = "ARTIFACT / UplayEmu";
                         else if (dirName.Contains("Goldberg", StringComparison.OrdinalIgnoreCase)) detectedCrack = "Goldberg";
                         else if (dirName.Contains("EMPRESS", StringComparison.OrdinalIgnoreCase)) detectedCrack = "EMPRESS";
                         else if (dirName.Contains("Fairlight", StringComparison.OrdinalIgnoreCase) || dirName.Contains("FLT", StringComparison.OrdinalIgnoreCase)) detectedCrack = "Fairlight";
@@ -361,8 +397,20 @@ public static class NonSteamSaveDetector
         // 2. Tenta extrair nome do jogo a partir de configurações locais (.ini, .nfo)
         resolvedName = TryExtractGameNameFromFiles(fullPath, files);
 
+        var isUplaySource = crackSource.Contains("Uplay", StringComparison.OrdinalIgnoreCase)
+            || crackSource.Contains("Orbit", StringComparison.OrdinalIgnoreCase);
+
+        // 2.5. Para emuladores Uplay/Ubisoft (ex: ARTIFACT / Goldberg UplayEmu), prioriza IDs Uplay antes dos AppIDs Steam
+        if (string.IsNullOrWhiteSpace(resolvedName) && detectedAppId > 0 && isUplaySource)
+        {
+            if (UplayAppNameCache.TryGetValue(detectedAppId, out var uplayName))
+            {
+                resolvedName = uplayName;
+            }
+        }
+
         // 3. Tenta resolver via dicionário local de jogos instalados na Steam do usuário
-        if (string.IsNullOrWhiteSpace(resolvedName) && detectedAppId > 0 && localGamesDictionary != null)
+        if (string.IsNullOrWhiteSpace(resolvedName) && detectedAppId > 0 && !isUplaySource && localGamesDictionary != null)
         {
             if (localGamesDictionary.TryGetValue(detectedAppId, out var localName))
             {
@@ -371,7 +419,7 @@ public static class NonSteamSaveDetector
         }
 
         // 4. Tenta resolver via catálogo estático de AppIds populares
-        if (string.IsNullOrWhiteSpace(resolvedName) && detectedAppId > 0)
+        if (string.IsNullOrWhiteSpace(resolvedName) && detectedAppId > 0 && !isUplaySource)
         {
             if (AppNameCache.TryGetValue(detectedAppId, out var cachedName))
             {
@@ -380,7 +428,7 @@ public static class NonSteamSaveDetector
         }
 
         // 5. Se ainda não achou nome mas temos um AppId válido, tenta consulta rápida na API online da Steam
-        if (string.IsNullOrWhiteSpace(resolvedName) && detectedAppId > 0)
+        if (string.IsNullOrWhiteSpace(resolvedName) && detectedAppId > 0 && !isUplaySource)
         {
             resolvedName = await TryFetchGameNameOnlineAsync(detectedAppId, cancellationToken);
         }
@@ -390,7 +438,9 @@ public static class NonSteamSaveDetector
         {
             if (detectedAppId > 0)
             {
-                resolvedName = $"Jogo Steam (AppID {detectedAppId})";
+                resolvedName = isUplaySource
+                    ? $"Jogo Ubisoft/Uplay (ID {detectedAppId})"
+                    : $"Jogo Steam (AppID {detectedAppId})";
             }
             else
             {

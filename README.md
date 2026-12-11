@@ -27,6 +27,19 @@ Com o **SteamSaveMigrator**, você faz backup de múltiplos jogos com apenas **1
 
 ---
 
+## ✨ Novidades da Versão v1.9.0
+
+- **🛡️ Nova Aba "Dados da Steam" (Backup Manual para Formatação / Instalação Limpa)**:
+  - Permite inspecionar e fazer backup manual dos dados sensíveis da instalação da Steam antes de formatar o PC ou reinstalar o Windows:
+    - **`userdata`** (Recomendado): Saves locais/Auto-Cloud, capturas de tela, configurações de controle e atalhos não-Steam.
+    - **`config`** (Recomendado): Contas salvas (`loginusers.vdf`), bibliotecas (`libraryfolders.vdf`) e configurações globais (`config.vdf`).
+    - **`steamapps\appmanifest_*.acf`** (Opcional): Manifestos para que a Steam reconheça imediatamente jogos em outros discos após a formatação.
+    - **Personalizações** (Opcional): Pastas `skins`, `controller_base` e arquivo `steam.cfg`.
+  - Restauração segura diretamente de um backup listado ou de um arquivo `.zip` externo, com aviso caso a Steam esteja aberta e opção de criar backup de segurança pré-restauração.
+- **🎮 Detecção Aprimorada de Saves ARTIFACT / Goldberg UplayEmu (ex.: Rayman Legends Retold)**:
+  - Adicionado suporte às pastas `Goldberg UplayEmu Saves`, `uplay_emu` e `Orbit` (em Roaming, Local, Documentos Públicos e ProgramData).
+  - Novo catálogo interno de IDs Uplay/Ubisoft (`UplayAppNameCache`) garantindo identificação correta de jogos como *Rayman Legends Retold* (`5782` / `5731`) sem colisão com AppIDs da Steam.
+
 ## ✨ Novidades da Versão v1.8.4
 
 - **🛡️ Validação de Integridade SHA-256 & Escrita Atômica na Restauração**:
