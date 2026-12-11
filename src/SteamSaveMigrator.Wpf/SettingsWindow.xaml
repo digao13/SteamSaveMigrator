@@ -235,13 +235,13 @@
                                             Command="{Binding OpenGitHubReleasePageCommand}" Padding="12,7" />
                                 </StackPanel>
 
-                                <TextBlock Text="Notas da Release:" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4"
-                                           Visibility="{Binding HasUpdateAvailable, Converter={StaticResource BoolToVisConverter}}" />
+                                <TextBlock Text="📋 O que está sendo corrigido / Novidades da versão:" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4"
+                                           Visibility="{Binding HasReleaseNotes, Converter={StaticResource BoolToVisConverter}}" />
                                 <TextBox Text="{Binding LatestReleaseNotes, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
-                                         VerticalScrollBarVisibility="Auto" MaxHeight="130"
+                                         VerticalScrollBarVisibility="Auto" MaxHeight="220"
                                          Background="{DynamicResource BrushBgDark}" Foreground="{DynamicResource BrushTextSecondary}"
                                          BorderBrush="{DynamicResource BrushBorder}" Padding="10"
-                                         Visibility="{Binding HasUpdateAvailable, Converter={StaticResource BoolToVisConverter}}" />
+                                         Visibility="{Binding HasReleaseNotes, Converter={StaticResource BoolToVisConverter}}" />
                             </StackPanel>
                         </Border>
                     </StackPanel>

@@ -173,18 +173,18 @@ public static class NonSteamSaveDetector
 
         if (!string.IsNullOrWhiteSpace(folders.AppDataRoaming))
         {
-            AddIfPossible(Path.Combine(folders.AppDataRoaming, "Goldberg UplayEmu Saves"), "ARTIFACT / UplayEmu", "Saves ARTIFACT / Goldberg UplayEmu (Roaming)");
-            AddIfPossible(Path.Combine(folders.AppDataRoaming, "uplay_emu"), "ARTIFACT / UplayEmu", "Saves uplay_emu (Roaming)");
+            AddIfPossible(Path.Combine(folders.AppDataRoaming, "Goldberg UplayEmu Saves"), "UplayEmu", "Saves ARTIFACT / Goldberg UplayEmu (Roaming)");
+            AddIfPossible(Path.Combine(folders.AppDataRoaming, "uplay_emu"), "UplayEmu", "Saves uplay_emu (Roaming)");
             AddIfPossible(Path.Combine(folders.AppDataRoaming, "Orbit"), "Orbit", "Saves Orbit Ubisoft (Roaming)");
         }
         if (!string.IsNullOrWhiteSpace(folders.AppDataLocal))
         {
-            AddIfPossible(Path.Combine(folders.AppDataLocal, "Goldberg UplayEmu Saves"), "ARTIFACT / UplayEmu", "Saves ARTIFACT / Goldberg UplayEmu (Local)");
-            AddIfPossible(Path.Combine(folders.AppDataLocal, "uplay_emu"), "ARTIFACT / UplayEmu", "Saves uplay_emu (Local)");
+            AddIfPossible(Path.Combine(folders.AppDataLocal, "Goldberg UplayEmu Saves"), "UplayEmu", "Saves ARTIFACT / Goldberg UplayEmu (Local)");
+            AddIfPossible(Path.Combine(folders.AppDataLocal, "uplay_emu"), "UplayEmu", "Saves uplay_emu (Local)");
         }
         if (!string.IsNullOrWhiteSpace(commonDocs))
         {
-            AddIfPossible(Path.Combine(commonDocs, "Goldberg UplayEmu Saves"), "ARTIFACT / UplayEmu", "Saves ARTIFACT / Goldberg UplayEmu (Público)");
+            AddIfPossible(Path.Combine(commonDocs, "Goldberg UplayEmu Saves"), "UplayEmu", "Saves ARTIFACT / Goldberg UplayEmu (Público)");
         }
         if (!string.IsNullOrWhiteSpace(commonAppData))
         {
@@ -293,7 +293,7 @@ public static class NonSteamSaveDetector
                         else if (dirName.Contains("CPY", StringComparison.OrdinalIgnoreCase)) detectedCrack = "CPY";
                         else if (dirName.Contains("HOODLUM", StringComparison.OrdinalIgnoreCase)) detectedCrack = "HOODLUM";
                         else if (dirName.Contains("Voices38", StringComparison.OrdinalIgnoreCase)) detectedCrack = "Voices38";
-                        else if (dirName.Contains("UplayEmu", StringComparison.OrdinalIgnoreCase) || dirName.Contains("uplay_emu", StringComparison.OrdinalIgnoreCase)) detectedCrack = "ARTIFACT / UplayEmu";
+                        else if (dirName.Contains("UplayEmu", StringComparison.OrdinalIgnoreCase) || dirName.Contains("uplay_emu", StringComparison.OrdinalIgnoreCase)) detectedCrack = "UplayEmu";
                         else if (dirName.Contains("Goldberg", StringComparison.OrdinalIgnoreCase)) detectedCrack = "Goldberg";
                         else if (dirName.Contains("EMPRESS", StringComparison.OrdinalIgnoreCase)) detectedCrack = "EMPRESS";
                         else if (dirName.Contains("Fairlight", StringComparison.OrdinalIgnoreCase) || dirName.Contains("FLT", StringComparison.OrdinalIgnoreCase)) detectedCrack = "Fairlight";

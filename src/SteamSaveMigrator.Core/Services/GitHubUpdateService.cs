@@ -232,6 +232,11 @@ public class GitHubUpdateService
             var latestVersion = NormalizeVersionString(tagName);
             var isNewer = IsNewerVersion(currentVersion, latestVersion);
 
+            if (string.IsNullOrWhiteSpace(body))
+            {
+                body = await FetchReleaseNotesFromRepoAsync(tagName, cancellationToken) ?? string.Empty;
+            }
+
             result.Success = true;
             result.IsUpdateAvailable = isNewer;
             result.LatestRelease = new GitHubReleaseInfo
@@ -297,6 +302,7 @@ public class GitHubUpdateService
 
             var latestVersion = NormalizeVersionString(tagName);
             var isNewer = IsNewerVersion(currentVersion, latestVersion);
+            var fetchedNotes = await FetchReleaseNotesFromRepoAsync(tagName, cancellationToken);
 
             return new UpdateCheckResult
             {
@@ -312,7 +318,9 @@ public class GitHubUpdateService
                     SetupFileName = $"SteamSaveMigrator_{tagName}_Setup.exe",
                     SetupDownloadUrl = $"https://github.com/{_owner}/{_repo}/releases/download/{tagName}/SteamSaveMigrator_{tagName}_Setup.exe",
                     PortableDownloadUrl = $"https://github.com/{_owner}/{_repo}/releases/download/{tagName}/SteamSaveMigrator_{tagName}_Portable.zip",
-                    ReleaseNotes = "Consulte as notas da versão na página oficial do GitHub.",
+                    ReleaseNotes = string.IsNullOrWhiteSpace(fetchedNotes)
+                        ? "Consulte as notas da versão na página oficial do GitHub."
+                        : fetchedNotes,
                     IsNewer = isNewer
                 }
             };
@@ -497,5 +505,49 @@ public class GitHubUpdateService
 
         var proc = Process.Start(psi);
         return proc != null;
+    }
+
+    private async Task<string?> FetchReleaseNotesFromRepoAsync(string tagName, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(tagName)) return null;
+
+        var normalizedTag = tagName.StartsWith("v", StringComparison.OrdinalIgnoreCase)
+            ? tagName
+            : $"v{tagName}";
+        var fileName = Uri.EscapeDataString($"RELEASE_NOTES_{normalizedTag}.md");
+        var candidates = new[]
+        {
+            $"https://raw.githubusercontent.com/{_owner}/{_repo}/main/{fileName}",
+            $"https://raw.githubusercontent.com/{_owner}/{_repo}/{Uri.EscapeDataString(tagName)}/{fileName}"
+        };
+
+        using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeoutCts.CancelAfter(TimeSpan.FromSeconds(5));
+
+        foreach (var url in candidates)
+        {
+            try
+            {
+                using var req = new HttpRequestMessage(HttpMethod.Get, url);
+                using var resp = await _httpClient.SendAsync(req, timeoutCts.Token);
+                if (!resp.IsSuccessStatusCode) continue;
+
+                var content = await resp.Content.ReadAsStringAsync(timeoutCts.Token);
+                if (!string.IsNullOrWhiteSpace(content))
+                {
+                    return content.Trim();
+                }
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch
+            {
+                // Ignora falhas individuais de fallback
+            }
+        }
+
+        return null;
     }
 }

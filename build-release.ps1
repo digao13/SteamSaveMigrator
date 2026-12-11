@@ -137,8 +137,14 @@ if ($CreateGitHubRelease -and (Get-Command gh -ErrorAction SilentlyContinue) -an
     try {
         $tag = "v$Version"
         $title = if (![string]::IsNullOrWhiteSpace($ReleaseTitle)) { $ReleaseTitle } else { "SteamSave Migrator v$Version" }
+        $releaseNotesFile = Join-Path $scriptRoot "RELEASE_NOTES_v${Version}.md"
+        $notesSource = 'fallback'
         $notes = if (![string]::IsNullOrWhiteSpace($ReleaseNotes)) {
+            $notesSource = 'param'
             $ReleaseNotes
+        } elseif (Test-Path -LiteralPath $releaseNotesFile) {
+            $notesSource = 'file'
+            [System.IO.File]::ReadAllText($releaseNotesFile, [System.Text.Encoding]::UTF8).Trim()
         } else {
 @"
 ## Novidades da Versao $Version
@@ -150,13 +156,28 @@ if ($CreateGitHubRelease -and (Get-Command gh -ErrorAction SilentlyContinue) -an
 "@
         }
 
-        cmd /c "gh release view $tag >nul 2>&1"
-        if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag $setupExe $portableZip --clobber
-            Write-Host " -> Release $tag atualizada com novos binários no GitHub!" -ForegroundColor Cyan
-        } else {
-            gh release create $tag $setupExe $portableZip --title $title --notes $notes
-            Write-Host " -> Release $tag criada com sucesso no GitHub!" -ForegroundColor Cyan
+        $notesTmp = Join-Path ([System.IO.Path]::GetTempPath()) ("gh_notes_{0}.md" -f [guid]::NewGuid().ToString('N'))
+        [System.IO.File]::WriteAllText($notesTmp, $notes, (New-Object System.Text.UTF8Encoding($false)))
+        try {
+            cmd /c "gh release view $tag >nul 2>&1"
+            if ($LASTEXITCODE -eq 0) {
+                gh release upload $tag $setupExe $portableZip --clobber
+                if ($LASTEXITCODE -ne 0) { throw "Falha no upload dos assets para $tag (exit $LASTEXITCODE)." }
+
+                if ($notesSource -ne 'fallback') {
+                    gh release edit $tag --title $title --notes-file $notesTmp
+                } else {
+                    gh release edit $tag --title $title
+                }
+                if ($LASTEXITCODE -ne 0) { throw "Falha ao editar a release $tag (exit $LASTEXITCODE)." }
+                Write-Host " -> Release $tag atualizada com novos binários e notas no GitHub!" -ForegroundColor Cyan
+            } else {
+                gh release create $tag $setupExe $portableZip --title $title --notes-file $notesTmp
+                if ($LASTEXITCODE -ne 0) { throw "Falha ao criar a release $tag (exit $LASTEXITCODE)." }
+                Write-Host " -> Release $tag criada com sucesso no GitHub!" -ForegroundColor Cyan
+            }
+        } finally {
+            Remove-Item -LiteralPath $notesTmp -Force -ErrorAction SilentlyContinue
         }
     } catch {
         Write-Warning "Não foi possível publicar a release no GitHub: $_"

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
@@ -234,8 +235,16 @@ public partial class MainViewModel
     public string LatestReleaseNotes
     {
         get => _latestReleaseNotes;
-        set => SetProperty(ref _latestReleaseNotes, value);
+        set
+        {
+            if (SetProperty(ref _latestReleaseNotes, value))
+            {
+                OnPropertyChanged(nameof(HasReleaseNotes));
+            }
+        }
     }
+
+    public bool HasReleaseNotes => !string.IsNullOrWhiteSpace(LatestReleaseNotes);
 
     // =========================================================================
     // PROPRIEDADES DE RESOLUÇÃO & ESCALA
@@ -388,9 +397,10 @@ public partial class MainViewModel
             {
                 HasUpdateAvailable = true;
                 LatestVersionDisplay = $"v{result.LatestRelease.Version}";
-                LatestReleaseNotes = string.IsNullOrWhiteSpace(result.LatestRelease.ReleaseNotes)
+                var formattedNotes = FormatReleaseNotesForDisplay(result.LatestRelease.ReleaseNotes);
+                LatestReleaseNotes = string.IsNullOrWhiteSpace(formattedNotes)
                     ? "Nova versão disponível no GitHub."
-                    : result.LatestRelease.ReleaseNotes;
+                    : formattedNotes;
                 UpdateStatusText = $"Nova versão disponível: v{result.LatestRelease.Version} (atual: v{AppVersion})";
 
                 if (silent && !string.Equals(_lastNotifiedUpdateVersion, result.LatestRelease.Version, StringComparison.OrdinalIgnoreCase))
@@ -406,7 +416,7 @@ public partial class MainViewModel
             {
                 HasUpdateAvailable = false;
                 LatestVersionDisplay = $"v{AppVersion}";
-                LatestReleaseNotes = result.LatestRelease?.ReleaseNotes ?? string.Empty;
+                LatestReleaseNotes = FormatReleaseNotesForDisplay(result.LatestRelease?.ReleaseNotes);
                 UpdateStatusText = $"Você já está usando a versão mais recente (v{AppVersion}).";
             }
         }
@@ -475,5 +485,17 @@ public partial class MainViewModel
             Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });
         }
         catch { }
+    }
+
+    private static string FormatReleaseNotesForDisplay(string? rawMarkdown)
+    {
+        if (string.IsNullOrWhiteSpace(rawMarkdown)) return string.Empty;
+
+        var text = rawMarkdown.Replace("\r\n", "\n").Trim();
+        text = Regex.Replace(text, @"^\s{0,3}#{1,6}\s*", string.Empty, RegexOptions.Multiline);
+        text = Regex.Replace(text, @"\*\*(.+?)\*\*", "$1");
+        text = Regex.Replace(text, @"^\s*[-*]\s+", "• ", RegexOptions.Multiline);
+        text = Regex.Replace(text, @"\n{3,}", "\n\n");
+        return text.Trim();
     }
 }

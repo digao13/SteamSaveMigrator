@@ -273,6 +273,6 @@ public class NonSteamSaveDetectorTests : IDisposable
         var rayman = detected.FirstOrDefault(d => d.AppId == 5782);
         Assert.NotNull(rayman);
         Assert.Equal("Rayman Legends Retold", rayman.GameName);
-        Assert.Equal("ARTIFACT / UplayEmu", rayman.CrackSource);
+        Assert.Equal("UplayEmu", rayman.CrackSource);
     }
 }
