@@ -27,6 +27,19 @@ Com o **SteamSaveMigrator**, você faz backup de múltiplos jogos com apenas **1
 
 ---
 
+## ✨ Novidades da Versão v1.9.3
+
+- **📐 Uniformização Visual das Tabelas e Seleção de Linhas**:
+  - Corrigido o estilo global `DataGridCell` e `DataGridRow` (`App.xaml`), ajustando `VerticalAlignment="Stretch"` nas células (`MinHeight="42"`, `Padding="12,6"`) e vinculando `BorderBrush`, `BorderThickness` e `VerticalContentAlignment` no `ControlTemplate`, eliminando os degraus visuais ao selecionar uma linha.
+  - Padronizados os badges da coluna **Correção** (`MinWidth="78"`, `MaxWidth="112"`, texto centralizado) e o alinhamento vertical dos botões na coluna **Ações**.
+
+## ✨ Novidades da Versão v1.9.2
+
+- **🏷️ Padronização da Fonte `UplayEmu` na Tabela Non-Steam**:
+  - Renomeada a fonte exibida na coluna **Correção** de `ARTIFACT / UplayEmu` para `UplayEmu` (mantendo a detecção de `Goldberg UplayEmu Saves` e `uplay_emu`), evitando quebra ou alargamento indesejado na linha da tabela.
+- **📋 Exibição Detalhada das Correções na Atualização**:
+  - A aba **Configurações → Atualizações** agora exibe o changelog completo das correções e novidades da release do GitHub, com fallback direto para `RELEASE_NOTES_vX.Y.Z.md` no repositório.
+
 ## ✨ Novidades da Versão v1.9.0
 
 - **🛡️ Nova Aba "Dados da Steam" (Backup Manual para Formatação / Instalação Limpa)**:
